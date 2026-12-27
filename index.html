@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>IT・AI資格マスター</title>
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="資格マスター" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --sub: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f8fafc;
+        --sub: #94a3b8;
+        --border: #334155;
+        --accent: #3b82f6;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: calc(env(safe-area-inset-top) + 24px) 16px calc(env(safe-area-inset-bottom) + 32px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .wrap { width: 100%; max-width: 520px; }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    header img {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: 0.02em; }
+    .subtitle { font-size: 0.85rem; color: var(--sub); margin-top: 4px; }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .card:active { transform: scale(0.98); border-color: var(--accent); }
+    .badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .b-it { background: linear-gradient(135deg, #2563eb, #06b6d4); }
+    .b-ai { background: linear-gradient(135deg, #7c3aed, #ec4899); }
+    .b-gk { background: linear-gradient(135deg, #059669, #10b981); }
+    .info { flex: 1; min-width: 0; }
+    .info h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 3px; }
+    .info p { font-size: 0.8rem; color: var(--sub); line-height: 1.35; }
+    .arrow { font-size: 1.2rem; color: var(--sub); font-weight: 700; }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: var(--sub);
+    }
+    .box strong { color: var(--text); }
+    #installBtn {
+      display: none;
+      width: 100%;
+      margin-bottom: 16px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--sub);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="./icon.svg" alt="IT・AI資格マスター" />
+      <h1>IT・AI資格マスター</h1>
+      <p class="subtitle">問題演習・頻出ワード集（オフライン対応）</p>
+    </header>
+
+    <button id="installBtn">ホーム画面にインストールする</button>
+
+    <div class="grid">
+      <a class="card" href="./it_passport_master.html">
+        <div class="badge b-it">IP</div>
+        <div class="info">
+          <h2>ITパスポート</h2>
+          <p>頻出問題48問・頻出ワード64語</p>
+        </div>
+        <div class="arrow">›</div>
+      </a>
+
+      <a class="card" href="./genai_passport_master.html">
+        <div class="badge b-ai">AI</div>
+        <div class="info">
+          <h2>生成AIパスポート</h2>
+          <p>頻出問題50問・頻出ワード60語（全5章）</p>
+        </div>
+        <div class="arrow">›</div>
+      </a>
+
+      <a class="card" href="./gkentei_master.html">
+        <div class="badge b-gk">G</div>
+        <div class="info">
+          <h2>G検定</h2>
+          <p>頻出問題60問・頻出ワード72語（スピード模試対応）</p>
+        </div>
+        <div class="arrow">›</div>
+      </a>
+    </div>
+
+    <div class="box">
+      <strong>スマホへのインストール手順</strong><br />
+      ・<strong>iPhone（Safari）：</strong>下の共有ボタン（□↑）→「ホーム画面に追加」<br />
+      ・<strong>Android（Chrome）：</strong>右上のメニュー（⋮）→「アプリをインストール」または「ホーム画面に追加」
+    </div>
+    <p class="status" id="swStatus">オフライン準備中...</p>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => {
+          document.getElementById('swStatus').textContent = 'オフライン対応：準備完了';
+        })
+        .catch(() => {
+          document.getElementById('swStatus').textContent = 'オンラインで動作中（HTTPS環境でオフライン化）';
+        });
+    }
+
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'block';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
