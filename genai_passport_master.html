@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>生成AIパスポート マスター</title>
+  <meta name="theme-color" content="#7c3aed" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="生成AIパスポート" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #f5f3ff;
+      --card: #ffffff;
+      --text: #1e1b4b;
+      --sub: #64748b;
+      --border: #e2e8f0;
+      --primary: #7c3aed;
+      --primary-light: #ede9fe;
+      --ok: #059669;
+      --ok-bg: #d1fae5;
+      --ng: #dc2626;
+      --ng-bg: #fee2e2;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+    }
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --sub: #94a3b8;
+      --border: #334155;
+      --primary: #8b5cf6;
+      --primary-light: #3b0764;
+      --ok: #34d399;
+      --ok-bg: #064e3b;
+      --ng: #f87171;
+      --ng-bg: #7f1d1d;
+      --nav-bg: rgba(30, 41, 59, 0.94);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: calc(env(safe-area-inset-bottom) + 76px);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.98rem; }
+    .back-link {
+      text-decoration: none;
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--primary-light);
+    }
+    main { max-width: 600px; margin: 0 auto; padding: 14px 14px 24px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sub { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-ok { background: var(--ok); }
+    .btn-sm { padding: 8px 12px; font-size: 0.8rem; width: auto; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--sub);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .q-text { font-size: 1rem; font-weight: 700; margin-bottom: 14px; line-height: 1.55; }
+    .opt {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      margin-bottom: 9px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.92rem;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+    .opt.correct { border-color: var(--ok); background: var(--ok-bg); color: var(--text); font-weight: 700; }
+    .opt.wrong { border-color: var(--ng); background: var(--ng-bg); color: var(--text); }
+    .opt:disabled { cursor: default; }
+    .exp {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      border-left: 4px solid var(--primary);
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 6px 0 12px;
+    }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s; }
+    .stat-num { font-size: 1.55rem; font-weight: 800; color: var(--primary); }
+    .stat-label { font-size: 0.76rem; color: var(--sub); }
+    input[type="search"] {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+    .word-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+    }
+    .word-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
+    .word-term { font-weight: 800; font-size: 0.98rem; }
+    .word-desc { font-size: 0.85rem; color: var(--sub); margin-top: 6px; line-height: 1.5; }
+    .word-tip {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+    .word-item.open .word-tip { display: block; }
+    .chk-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--sub);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chk-btn.done { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .flash-box {
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px 18px;
+      cursor: pointer;
+      border: 2px solid var(--primary);
+    }
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 30;
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 1.2rem; }
+    .nav-btn.active { color: var(--primary); }
+    .muted { color: var(--sub); font-size: 0.84rem; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html">‹ 一覧</a>
+      <span>生成AIパスポート マスター</span>
+    </div>
+    <button class="btn btn-sub btn-sm" id="themeBtn">🌙</button>
+  </header>
+
+  <main>
+    <section id="view-quiz" class="view active">
+      <div id="quiz-menu">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <div style="font-weight:800;font-size:1.05rem;">頻出問題演習（全50問・全5章）</div>
+              <div class="muted">AI基礎・生成AI・動向/事例・法規制・プロンプト</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="stat-num" id="home-acc">0%</div>
+              <div class="stat-label">正答率</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn" onclick="startQuiz('all', 10)">ランダム10問</button>
+          <button class="btn btn-ok" onclick="startQuiz('all', 20)">本番模試風20問</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn btn-sub" onclick="startQuiz('1章:AIの基礎', 10)">1章: AIの基礎</button>
+          <button class="btn btn-sub" onclick="startQuiz('2章:生成AI', 10)">2章: 生成AI</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn btn-sub" onclick="startQuiz('3章:動向・事例', 10)">3章: 動向・事例</button>
+          <button class="btn btn-sub" onclick="startQuiz('4章:法規制・倫理', 10)">4章: 法規制・倫理</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn btn-sub" onclick="startQuiz('5章:プロンプト', 10)">5章: プロンプト</button>
+          <button class="btn btn-sub" onclick="startQuiz('wrong', 99)" id="wrong-btn">苦手克服 (0)</button>
+        </div>
+      </div>
+
+      <div id="quiz-play" style="display:none;">
+        <div class="row-between">
+          <span class="badge" id="q-cat"></span>
+          <span class="muted" id="q-counter">1 / 10</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="q-prog"></div></div>
+        <div class="card">
+          <div class="q-text" id="q-text"></div>
+          <div id="q-opts"></div>
+          <div class="exp" id="q-exp" style="display:none;"></div>
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-sub" onclick="endQuiz()">中断して戻る</button>
+          <button class="btn" id="q-next" style="display:none;" onclick="nextQ()">次の問題へ ›</button>
+        </div>
+      </div>
+
+      <div id="quiz-result" style="display:none;">
+        <div class="card" style="text-align:center;padding:28px 16px;">
+          <div class="muted" style="margin-bottom:6px;">演習結果</div>
+          <div class="stat-num" style="font-size:2.4rem;" id="res-score">0 / 10</div>
+          <div style="font-weight:700;margin:8px 0 18px;" id="res-msg"></div>
+          <button class="btn" onclick="endQuiz()">メニューへ戻る</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-words" class="view">
+      <div class="row-between" style="margin-bottom:10px;">
+        <div style="font-weight:800;font-size:1.05rem;">頻出ワード集（60語）</div>
+        <div class="row-between">
+          <button class="btn btn-sm" id="mode-list-btn" onclick="setWordMode('list')">一覧</button>
+          <button class="btn btn-sub btn-sm" id="mode-card-btn" onclick="setWordMode('card')">カード</button>
+        </div>
+      </div>
+      <input type="search" id="word-search" placeholder="用語・意味で検索..." oninput="renderWords()" />
+      <div class="chip-row" id="word-chips">
+        <button class="chip active" onclick="setWordCat('all', this)">すべて</button>
+        <button class="chip" onclick="setWordCat('1章:AIの基礎', this)">1章</button>
+        <button class="chip" onclick="setWordCat('2章:生成AI', this)">2章</button>
+        <button class="chip" onclick="setWordCat('3章:動向・事例', this)">3章</button>
+        <button class="chip" onclick="setWordCat('4章:法規制・倫理', this)">4章</button>
+        <button class="chip" onclick="setWordCat('5章:プロンプト', this)">5章</button>
+        <button class="chip" onclick="setWordCat('todo', this)">未習得のみ</button>
+      </div>
+
+      <div id="word-list-wrap"></div>
+
+      <div id="word-card-wrap" style="display:none;">
+        <div class="card flash-box" onclick="flipCard()">
+          <span class="badge" id="fc-cat"></span>
+          <div id="fc-front" style="font-size:1.45rem;font-weight:800;margin:10px 0;"></div>
+          <div id="fc-back" style="display:none;font-size:0.95rem;line-height:1.6;"></div>
+          <div class="muted" style="margin-top:14px;font-size:0.75rem;">タップで裏返す</div>
+        </div>
+        <div class="row-between" style="margin-bottom:10px;">
+          <button class="btn btn-sub btn-sm" onclick="moveCard(-1)">‹ 前へ</button>
+          <span class="muted" id="fc-pos">1 / 60</span>
+          <button class="btn btn-sub btn-sm" onclick="moveCard(1)">次へ ›</button>
+        </div>
+        <button class="btn btn-ok" id="fc-done-btn" onclick="toggleCardDone()">習得済みにする</button>
+      </div>
+    </section>
+
+    <section id="view-stats" class="view">
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:12px;">学習サマリー</div>
+        <div class="grid-2" style="text-align:center;">
+          <div class="card" style="margin:0;"><div class="stat-num" id="st-total">0</div><div class="stat-label">総解答数</div></div>
+          <div class="card" style="margin:0;"><div class="stat-num" id="st-acc">0%</div><div class="stat-label">全体正答率</div></div>
+          <div class="card" style="margin:0;"><div class="stat-num" id="st-wrong">0</div><div class="stat-label">苦手登録数</div></div>
+          <div class="card" style="margin:0;"><div class="stat-num" id="st-words">0/60</div><div class="stat-label">習得単語</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:10px;">章別正答率</div>
+        <div id="st-cats"></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:10px;">データ管理</div>
+        <button class="btn btn-sub" onclick="resetData()">学習データをリセットする</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('quiz', this)"><span class="ico">📝</span>問題演習</button>
+    <button class="nav-btn" onclick="switchTab('words', this)"><span class="ico">📚</span>頻出ワード</button>
+    <button class="nav-btn" onclick="switchTab('stats', this)"><span class="ico">📊</span>成績・設定</button>
+  </nav>
+
+<script>
+const STORAGE_KEY = 'genai_passport_master_v1';
+const CATS = ['1章:AIの基礎', '2章:生成AI', '3章:動向・事例', '4章:法規制・倫理', '5章:プロンプト'];
+
+const QUESTIONS = [
+  // 1章 (10)
+  { id:'c1_1', cat:'1章:AIの基礎', q:'第三次AIブームを牽引した技術として最も適切なものはどれか。', opts:['エキスパートシステム','ディープラーニング（深層学習）','決定木分析','線形回帰のみ'], ans:1, exp:'2010年代以降の第三次AIブームは、画像認識や自然言語処理で飛躍的成果を出したディープラーニングが中心です。' },
+  { id:'c1_2', cat:'1章:AIの基礎', q:'正解ラベル付きのデータから入力と出力の関係を学習する機械学習のアプローチはどれか。', opts:['教師あり学習','教師なし学習','強化学習','転移学習'], ans:0, exp:'分類や回帰などに用いられるのが教師あり学習です。' },
+  { id:'c1_3', cat:'1章:AIの基礎', q:'正解データを与えずに、データの構造やグループ（クラスタ）を自動的に見つける手法はどれか。', opts:['教師あり学習','教師なし学習','ロジスティック回帰','サポートベクターマシン'], ans:1, exp:'クラスタリングや次元削減などが教師なし学習の代表例です。' },
+  { id:'c1_4', cat:'1章:AIの基礎', q:'試行錯誤を通じて環境から報酬を得ながら、累積報酬が最大となる行動方針（方策）を学習するのはどれか。', opts:['教師あり学習','教師なし学習','強化学習','自己教師あり学習'], ans:2, exp:'ゲームAIやロボット制御などで活用されます。' },
+  { id:'c1_5', cat:'1章:AIの基礎', q:'学習データに過剰に適応してしまい、未知のテストデータに対する予測精度が低下する現象を何というか。', opts:['アンダーフィッティング','過学習（オーバーフィッティング）','勾配消失','ドロップアウト'], ans:1, exp:'正則化・データ拡張・ドロップアウトなどで過学習を防ぎます。' },
+  { id:'c1_6', cat:'1章:AIの基礎', q:'自然言語処理において、文脈や単語同士の関係性を並列処理で捉えるアーキテクチャはどれか。', opts:['Transformer','RNN','GAN','VAE'], ans:0, exp:'Self-Attention機構を持つTransformerは現在のLLMの基盤となっています。' },
+  { id:'c1_7', cat:'1章:AIの基礎', q:'テキストをAIモデルが処理しやすい単位（単語や部分文字列）に分割したものを何というか。', opts:['トークン','ピクセル','ノード','バイアス'], ans:0, exp:'LLMの入出力上限やAPI課金はトークン数単位で扱われることが一般的です。' },
+  { id:'c1_8', cat:'1章:AIの基礎', q:'文章中の単語や文の意味を数値ベクトルに変換し、意味的な近さを計算できるようにする技術はどれか。', opts:['埋め込み（Embeddings）','暗号化','ハッシュ化','圧縮'], ans:0, exp:'RAGや類似文書検索において重要な役割を果たします。' },
+  { id:'c1_9', cat:'1章:AIの基礎', q:'AIの判断根拠や挙動を人間が理解・説明できるようにする概念を何というか。', opts:['XAI（説明可能なAI）','AGI','エッジAI','オートエンコーダ'], ans:0, exp:'金融・医療・行政など高い説明責任が求められる領域で重視されます。' },
+  { id:'c1_10', cat:'1章:AIの基礎', q:'特定の狭いタスクだけでなく、人間のように幅広い知的作業をこなせる汎用的なAIを指す用語はどれか。', opts:['ANI','AGI（汎用人工知能）','CNN','LSTM'], ans:1, exp:'特化型AI（ANI）に対し、汎用人工知能（AGI）と呼ばれます。' },
+
+  // 2章 (10)
+  { id:'c2_1', cat:'2章:生成AI', q:'生成AIが回答を作成する際、外部の知識ベースから関連情報を検索してプロンプトに組み込む手法はどれか。', opts:['RAG（検索拡張生成）','蒸留','量子化','プルーニング'], ans:0, exp:'最新情報や社内規定などを参照させることで、誤情報の抑制と回答精度向上を図ります。' },
+  { id:'c2_2', cat:'2章:生成AI', q:'生成AIが事実に基づかないもっともらしい内容を出力する現象を何というか。', opts:['ハルシネーション','トークナイゼーション','ファインチューニング','プロンプトチェーン'], ans:0, exp:'出典の確認やRAGの活用、回答根拠の提示指示などが有効です。' },
+  { id:'c2_3', cat:'2章:生成AI', q:'事前学習済みのモデルに対して、特定のタスクやドメイン向けデータで追加学習を行う手法はどれか。', opts:['ファインチューニング','ゼロショット推論','サンプリング','インデックス化'], ans:0, exp:'全パラメータを更新する手法のほか、LoRAなどの効率的手法もあります。' },
+  { id:'c2_4', cat:'2章:生成AI', q:'テキストだけでなく、画像・音声・動画など複数のモダリティを統合的に扱えるAIを何というか。', opts:['マルチモーダルAI','ルールベースAI','決定木モデル','バッチ処理'], ans:0, exp:'画像を見て説明する、音声で会話して資料を作るといった活用が可能です。' },
+  { id:'c2_5', cat:'2章:生成AI', q:'LLMの出力のランダム性（多様性・創造性）を調整するパラメータとして代表的なものはどれか。', opts:['Temperature（温度）','Epoch','Batch Size','Learning Rate'], ans:0, exp:'値を低くすると決定論的・安定的な出力になり、高くすると多様な出力になりやすくなります。' },
+  { id:'c2_6', cat:'2章:生成AI', q:'巨大な教師モデルから抽出した知識を使って、より小型で高速な生徒モデルを学習させる手法はどれか。', opts:['知識蒸留','クラスタリング','主成分分析','グリッドサーチ'], ans:0, exp:'推論コスト削減やオンデバイス実行などに役立ちます。' },
+  { id:'c2_7', cat:'2章:生成AI', q:'ノイズを加えたデータから徐々にノイズを取り除くプロセスを学習して画像を生成する手法はどれか。', opts:['拡散モデル（Diffusion Model）','k-means','ランダムフォレスト','アソシエーション分析'], ans:0, exp:'近年の高品質な画像生成AIの主流となっている生成モデルです。' },
+  { id:'c2_8', cat:'2章:生成AI', q:'目的達成のために自律的に計画を立て、ツールやAPIを呼び出しながらタスクを実行する仕組みはどれか。', opts:['AIエージェント','静的HTML','ファイアウォール','スプレッドシート'], ans:0, exp:'検索・コード実行・外部ツール連携などを自律的に組み合わせます。' },
+  { id:'c2_9', cat:'2章:生成AI', q:'人間のフィードバックを活用して、モデルの出力を望ましい方向へ調整する学習手法はどれか。', opts:['RLHF','PCA','SVM','KNN'], ans:0, exp:'Reinforcement Learning from Human Feedbackの略で、安全性や有用性の向上に使われます。' },
+  { id:'c2_10', cat:'2章:生成AI', q:'外部のツールやデータソースとAIアプリケーションを標準化された形式で接続するための仕組みとして注目される仕様はどれか。', opts:['MCP（Model Context Protocol）','FTP','TELNET','POP3'], ans:0, exp:'AIモデルと各種ツール・データソースの連携を標準化する枠組みです。' },
+
+  // 3章 (10)
+  { id:'c3_1', cat:'3章:動向・事例', q:'業務システムで生成AIを導入する際、機密情報を外部の学習データに利用されない設定（オプトアウトや法人向けプラン等）を確認すべき理由は何か。', opts:['情報漏洩や機密保持違反を防ぐため','画面の明るさを上げるため','文字フォントを固定するため','インターネット接続を切るため'], ans:0, exp:'顧客情報や社内秘情報がモデルの再学習に使われないよう契約・設定を確認します。' },
+  { id:'c3_2', cat:'3章:動向・事例', q:'カスタマーサポート業務における生成AI活用の代表的な効果として適切なものはどれか。', opts:['回答案の作成支援やFAQ検索の高度化による対応時間短縮','物理サーバーのハードディスク増設','紙の印鑑の自動押印','有線LANケーブルの敷設'], ans:0, exp:'オペレーターの対応支援や一次応答の効率化につながります。' },
+  { id:'c3_3', cat:'3章:動向・事例', q:'ソフトウェア開発現場で生成AIを活用するメリットとして最も適切なものはどれか。', opts:['コードの雛形生成、テストケース作成、レビュー補助による生産性向上','コンパイラの完全廃止','要件定義の不要化','セキュリティテストの全廃'], ans:0, exp:'一方で脆弱性やライセンス混入の確認など人間のレビューが不可欠です。' },
+  { id:'c3_4', cat:'3章:動向・事例', q:'社内規程やマニュアルをRAGで検索可能にする際の重要な工夫として適切なものはどれか。', opts:['古い改訂前の文書を放置せず、最新版の整備とアクセス権限制御を行う','すべての機密ファイルを全社員に無制限公開する','文書を画像スキャンしたまま文字認識しない','検索結果を一切検証しない'], ans:1, exp:'権限管理（ACL）と情報の鮮度管理が正確な業務活用の鍵です。' },
+  { id:'c3_5', cat:'3章:動向・事例', q:'議事録作成に生成AIを活用する際の適切な運用はどれか。', opts:['発言者や決定事項・ToDoを整理させつつ、数値や固有名詞を元音声・メモと照合する','誤字や誤変換があっても確認せずそのまま社外送信する','参加者全員の個人情報を無断で外部公開サービスに入力する','会議の内容を一切記録しない'], ans:0, exp:'要約は得意ですが、固有名詞や数値の正確性は人間が確認する必要があります。' },
+  { id:'c3_6', cat:'3章:動向・事例', q:'製造・物流現場でAIを活用する事例として適切なものはどれか。', opts:['外観検査の画像判定や需要予測・設備予兆保全','給与振込の銀行窓口手続','紙の書籍の製本作業','名刺の活版印刷'], ans:0, exp:'不良品検知や需要予測、保全タイミングの最適化などに活用されます。' },
+  { id:'c3_7', cat:'3章:動向・事例', q:'生成AI導入のPoC（概念実証）を進める際に陥りやすい失敗例はどれか。', opts:['現場の業務フローや評価基準を決めないまま実験だけで終わり本番定着しない','目的と成功指標を明確にする','スモールスタートで検証する','セキュリティ要件を事前に確認する'], ans:0, exp:'PoC倒れを防ぐため、現場の運用フローと評価指標を最初から設計します。' },
+  { id:'c3_8', cat:'3章:動向・事例', q:'営業・マーケティング業務での生成AI活用例として適切なものはどれか。', opts:['提案書の構成案作成や顧客ニーズに応じたメール文面のドラフト作成','商品の原価計算の廃止','在庫倉庫の物理的清掃','配送トラックの免許交付'], ans:0, exp:'下書き作成やリサーチ整理を高速化し、顧客接点の質を高めます。' },
+  { id:'c3_9', cat:'3章:動向・事例', q:'複数拠点や部門で生成AIを安全に展開するために整備すべきものとして適切なものはどれか。', opts:['利用ガイドライン（利用可能ツール、禁止事項、確認ルール）','個人の暗黙の了解のみ','パスワードの共有メモ','ログ記録の全停止'], ans:0, exp:'明確なガイドラインと教育が安全な普及の土台になります。' },
+  { id:'c3_10', cat:'3章:動向・事例', q:'生成AIの回答品質を継続的に評価・改善する取組として適切なものはどれか。', opts:['代表的な質問セットでの精度測定や現場フィードバックの収集','一度作ったら二度と見直さない','正解率を一切測らない','誤答をすべて隠す'], ans:0, exp:'評価データセットを用いた継続的な検証が重要です。' },
+
+  // 4章 (10)
+  { id:'c4_1', cat:'4章:法規制・倫理', q:'日本の著作権法において、AI生成物が著作物として認められるための基本的な考え方として適切なものはどれか。', opts:['思想又は感情を創作的に表現したものであり、創作的寄与と利用意図が認められるかが重要','人間が一切関与していなくても自動的にすべて著作物になる','プロンプトを1単語入力しただけで必ず著作物になる','AIが作ったものは法律の対象外である'], ans:0, exp:'単なる道具としての利用を超えた人間の「創作的寄与」があるか等が観点となります。' },
+  { id:'c4_2', cat:'4章:法規制・倫理', q:'他人の著作物に酷似した画像をAIで生成し、権利者の許諾なく公開・利用した場合に問題となり得るものはどれか。', opts:['著作権侵害（複製権・公衆送信権侵害など）','商標登録の自動抹消','特許庁への手数料免除','住民票の自動交付'], ans:1, exp:'類似性や依拠性が認められる場合、著作権侵害となるリスクがあります。' },
+  { id:'c4_3', cat:'4章:法規制・倫理', q:'AIの学習段階における著作権の取扱いに関する一般的な理解として適切なものはどれか。', opts:['著作権法第30条の4等の規定が関わるが、権利者の利益を不当に害する場合や不正アクセス等には注意が必要','学習に使うデータはすべて無条件で自由に扱える','学習用データの出所は一切気にする必要がない','個人情報は学習に含まれても問題ない'], ans:0, exp:'法解釈や契約条件、個人情報・機密情報などの観点で慎重な確認が必要です。' },
+  { id:'c4_4', cat:'4章:法規制・倫理', q:'生成AIに個人情報や機密情報を入力する際のリスクとして最も適切なものはどれか。', opts:['外部サーバーへの送信や学習利用による情報漏洩・目的外利用','画面の解像度が下がること','キーボードの配列が変わること','電池残量が100%になること'], ans:0, exp:'社内ルールに沿った匿名化や入力禁止データの遵守が必要です。' },
+  { id:'c4_5', cat:'4章:法規制・倫理', q:'AIを用いて実在の人物の顔や声を精巧に合成した偽の動画・音声を何というか。', opts:['ディープフェイク','ワイヤーフレーム','サンドボックス','キャッシュ'], ans:0, exp:'詐欺・誹謗中傷・なりすましなどに悪用されるリスクがあり注意が必要です。' },
+  { id:'c4_6', cat:'4章:法規制・倫理', q:'悪意ある指示をプロンプトに紛れ込ませ、AIに機密情報出力や不正操作を行わせる攻撃手法はどれか。', opts:['プロンプトインジェクション','デフラグ','ポートスキャン','RAID構築'], ans:0, exp:'Webページやメール本文などの外部データ経由で指示が混入する間接的攻撃もあります。' },
+  { id:'c4_7', cat:'4章:法規制・倫理', q:'AIシステムの倫理・ガバナンスにおいて、特定の性別・年齢・地域などに不当な偏りが生じる問題を何というか。', opts:['アルゴリズムバイアス（偏見・バイアス）','レイテンシ','スループット','冗長化'], ans:0, exp:'学習データの偏りや設計上の前提が原因で生じることがあります。' },
+  { id:'c4_8', cat:'4章:法規制・倫理', q:'AI生成物であることを識別しやすくするための技術や表示の取組（電子透かし・メタデータ等）の狙いは何か。', opts:['偽情報やなりすましへの対策と透明性の確保','通信速度の低下','ストレージ容量の浪費','モニターの消灯'], ans:0, exp:'出所やAI生成であることの透明性を高める工夫が進められています。' },
+  { id:'c4_9', cat:'4章:法規制・倫理', q:'業務でAIを使う際の「人間による関与（Human-in-the-loop）」の意義として最も適切なものはどれか。', opts:['重要な判断や最終出力の責任を人間が担い、誤りやリスクを制御するため','人間の判断力を完全に放棄するため','チェック工程をなくして手抜きをするため','説明責任を回避するため'], ans:0, exp:'AIは支援ツールであり、最終的な判断と責任は人間・組織にあります。' },
+  { id:'c4_10', cat:'4章:法規制・倫理', q:'他者のブランドやロゴ、キャラクター等に似せた出力を商用利用する際に注意すべき法的リスクの一つは何か。', opts:['商標権侵害や不正競争防止法上のリスク','道路交通法違反','建築基準法違反','計量法違反'], ans:0, exp:'商用利用前には著作権だけでなく商標権やパブリシティ権等も確認します。' },
+
+  // 5章 (10)
+  { id:'c5_1', cat:'5章:プロンプト', q:'プロンプトでAIに「あなたは熟練のキャリアアドバイザーです」のように立場を与える手法を何というか。', opts:['ロール設定（役割付与）','正規化','コンパイル','デバッグ'], ans:0, exp:'視点やトーン＆マナーを明確にすることで、目的に合った回答が得やすくなります。' },
+  { id:'c5_2', cat:'5章:プロンプト', q:'プロンプトの中に「入力例と出力例のペア」をいくつか示して望ましい形式を学ばせる手法はどれか。', opts:['Few-shotプロンプティング','ゼロクリア','ブルートフォース','タイムアウト'], ans:0, exp:'出力フォーマットや文体を揃えたいときに非常に効果的です。' },
+  { id:'c5_3', cat:'5章:プロンプト', q:'複雑な推論や計算を解かせる際、「ステップごとに考えてください」と促して思考過程を出させる手法はどれか。', opts:['Chain-of-Thought（思考の連鎖）','ワンタイムパスワード','パケットキャプチャ','デフラグメンテーション'], ans:0, exp:'段階的に推論させることで論理的なミスを減らしやすくなります。' },
+  { id:'c5_4', cat:'5章:プロンプト', q:'AIの出力形式を安定させるためのプロンプトの工夫として適切なものはどれか。', opts:['Markdownの見出しや表、箇条書き、文字数上限などの制約を明示する','あいまいな表現だけを短く書く','前提条件を一切書かない','複数の無関係な依頼を1文に混ぜる'], ans:0, exp:'目的・対象読者・条件・出力形式を構造化して伝えると精度が上がります。' },
+  { id:'c5_5', cat:'5章:プロンプト', q:'プロンプトで「〜しないでください」という禁止事項を書く際の注意点として適切なものはどれか。', opts:['禁止だけでなく「代わりにどうすべきか（肯定的な指示）」も併記すると伝わりやすい','否定語ばかりを並べれば必ず守られる','指示はすべて省略すべき','条件は書かない方がよい'], ans:0, exp:'「専門用語を使わないで」だけでなく「中学生にもわかる平易な言葉で説明して」と添えると効果的です。' },
+  { id:'c5_6', cat:'5章:プロンプト', q:'長い文章や資料をAIに渡して処理させる際、どこが指示でどこが対象データかを明確にする工夫はどれか。', opts:['区切り記号（###や"""やXMLタグ等）で指示と本文を分ける','改行や記号をすべて消してつなげる','指示文を本文の途中にランダムに混ぜる','文字化けさせる'], ans:0, exp:'区切りを明確にすることで、データ内の文章が命令と誤認されるリスクも下げられます。' },
+  { id:'c5_7', cat:'5章:プロンプト', q:'生成AIに「分からないことは分からないと答えてください」と指示する主な目的は何か。', opts:['推測によるハルシネーション（誤情報の捏造）を抑えるため','回答の文字数を無限に増やすため','英語で出力させるため','画像を生成させるため'], ans:0, exp:'根拠がない場合に無理やり答えを作るのを防ぐ実務的なテクニックです。' },
+  { id:'c5_8', cat:'5章:プロンプト', q:'1回の指示で完璧を求めず、出力を確認しながら追加指示でブラッシュアップしていく進め方を何というか。', opts:['反復的改善（イテレーション）','一発本番固定','ハードコーディング','バッチ削除'], ans:0, exp:'対話を通じて条件を絞り込むことで、実務で使える水準に近づけます。' },
+  { id:'c5_9', cat:'5章:プロンプト', q:'同じプロンプトでも結果がばらつく場合に見直すべき要素として最も適切なものはどれか。', opts:['前提条件・判断基準の曖昧さやTemperature設定','マウスの DPI','画面の壁紙','USBケーブルの長さ'], ans:0, exp:'評価基準の明文化や具体例の提示、Temperatureの調整が有効です。' },
+  { id:'c5_10', cat:'5章:プロンプト', q:'プロンプト設計の基本要素として整理しやすい観点はどれか。', opts:['役割・目的・背景/入力情報・制約条件・出力形式','CPUクロック・メモリ容量・HDD回転数','IPv4・MACアドレス・サブネットマスク','借方・貸方・試算表'], ans:0, exp:'これらを整理して書くことで、意図のズレを減らせます。' }
+];
+
+const WORDS = [
+  // 1章 (12)
+  { id:'gw1', cat:'1章:AIの基礎', term:'機械学習', desc:'データからパターンやルールを学習し、予測や分類を行う技術。', tip:'教師あり・教師なし・強化学習の3分類が基本。' },
+  { id:'gw2', cat:'1章:AIの基礎', term:'ディープラーニング', desc:'多層のニューラルネットワークを用いる機械学習の手法。', tip:'特徴量を自動で抽出できる点が強み。' },
+  { id:'gw3', cat:'1章:AIの基礎', term:'教師あり学習', desc:'入力と正解ラベルの組から学習する手法。', tip:'分類・回帰に使われる。' },
+  { id:'gw4', cat:'1章:AIの基礎', term:'教師なし学習', desc:'正解ラベルなしでデータの構造やグループを見つける手法。', tip:'クラスタリングや次元削減が代表。' },
+  { id:'gw5', cat:'1章:AIの基礎', term:'強化学習', desc:'環境との試行錯誤と報酬を通じて最適な行動を学ぶ手法。', tip:'ゲームやロボット制御に活用。' },
+  { id:'gw6', cat:'1章:AIの基礎', term:'過学習', desc:'学習データに適合しすぎて未知データへの汎化性能が落ちる現象。', tip:'正則化・ドロップアウト・データ拡充で対策。' },
+  { id:'gw7', cat:'1章:AIの基礎', term:'Transformer', desc:'Self-Attention機構を核とする深層学習モデル構造。', tip:'現在のLLMの基盤アーキテクチャ。' },
+  { id:'gw8', cat:'1章:AIの基礎', term:'トークン', desc:'言語モデルが処理するテキストの単位。', tip:'日本語は英語より1文字あたりのトークン数が多くなりやすい。' },
+  { id:'gw9', cat:'1章:AIの基礎', term:'Embeddings（埋め込み）', desc:'テキスト等を意味的特徴を保った数値ベクトルに変換すること。', tip:'意味検索やRAGで不可欠
