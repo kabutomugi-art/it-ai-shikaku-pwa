@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ITパスポート マスター</title>
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ITパスポート" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --sub: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-light: #dbeafe;
+      --ok: #059669;
+      --ok-bg: #d1fae5;
+      --ng: #dc2626;
+      --ng-bg: #fee2e2;
+      --warn: #d97706;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+    }
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --sub: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-light: #1e3a8a;
+      --ok: #34d399;
+      --ok-bg: #064e3b;
+      --ng: #f87171;
+      --ng-bg: #7f1d1d;
+      --nav-bg: rgba(30, 41, 59, 0.94);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: calc(env(safe-area-inset-bottom) + 76px);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1rem; }
+    .back-link {
+      text-decoration: none;
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--primary-light);
+    }
+    main { max-width: 600px; margin: 0 auto; padding: 14px 14px 24px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sub { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-ok { background: var(--ok); }
+    .btn-sm { padding: 8px 12px; font-size: 0.82rem; width: auto; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--sub);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .q-text { font-size: 1rem; font-weight: 700; margin-bottom: 14px; line-height: 1.55; }
+    .opt {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      margin-bottom: 9px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.92rem;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+    .opt.correct { border-color: var(--ok); background: var(--ok-bg); color: var(--text); font-weight: 700; }
+    .opt.wrong { border-color: var(--ng); background: var(--ng-bg); color: var(--text); }
+    .opt:disabled { cursor: default; }
+    .exp {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      border-left: 4px solid var(--primary);
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 6px 0 12px;
+    }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s; }
+    .stat-num { font-size: 1.55rem; font-weight: 800; color: var(--primary); }
+    .stat-label { font-size: 0.76rem; color: var(--sub); }
+    input[type="search"] {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+    .word-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+    }
+    .word-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
+    .word-term { font-weight: 800; font-size: 0.98rem; }
+    .word-desc { font-size: 0.85rem; color: var(--sub); margin-top: 6px; line-height: 1.5; }
+    .word-tip {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+    .word-item.open .word-tip { display: block; }
+    .chk-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--sub);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chk-btn.done { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .flash-box {
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px 18px;
+      cursor: pointer;
+      border: 2px solid var(--primary);
+    }
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 30;
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 1.2rem; }
+    .nav-btn.active { color: var(--primary); }
+    .muted { color: var(--sub); font-size: 0.84rem; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html">‹ 一覧</a>
+      <span>ITパスポート マスター</span>
+    </div>
+    <button class="btn btn-sub btn-sm" id="themeBtn">🌙</button>
+  </header>
+
+  <main>
+    <!-- 問題演習ビュー -->
+    <section id="view-quiz" class="view active">
+      <div id="quiz-menu">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <div style="font-weight:800;font-size:1.05rem;">頻出問題演習（全48問）</div>
+              <div class="muted">ストラテジ・マネジメント・テクノロジ</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="stat-num" id="home-acc">0%</div>
+              <div class="stat-label">正答率</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn" onclick="startQuiz('all', 10)">ランダム10問</button>
+          <button class="btn btn-ok" onclick="startQuiz('all', 20)">模試風20問</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn btn-sub" onclick="startQuiz('ストラテジ', 16)">ストラテジ (16)</button>
+          <button class="btn btn-sub" onclick="startQuiz('マネジメント', 16)">マネジメント (16)</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn btn-sub" onclick="startQuiz('テクノロジ', 16)">テクノロジ (16)</button>
+          <button class="btn btn-sub" onclick="startQuiz('wrong', 99)" id="wrong-btn">苦手克服 (0)</button>
+        </div>
+      </div>
+
+      <div id="quiz-play" style="display:none;">
+        <div class="row-between">
+          <span class="badge" id="q-cat"></span>
+          <span class="muted" id="q-counter">1 / 10</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="q-prog"></div></div>
+        <div class="card">
+          <div class="q-text" id="q-text"></div>
+          <div id="q-opts"></div>
+          <div class="exp" id="q-exp" style="display:none;"></div>
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-sub" onclick="endQuiz()">中断して戻る</button>
+          <button class="btn" id="q-next" style="display:none;" onclick="nextQ()">次の問題へ ›</button>
+        </div>
+      </div>
+
+      <div id="quiz-result" style="display:none;">
+        <div class="card" style="text-align:center;padding:28px 16px;">
+          <div class="muted" style="margin-bottom:6px;">演習結果</div>
+          <div class="stat-num" style="font-size:2.4rem;" id="res-score">0 / 10</div>
+          <div style="font-weight:700;margin:8px 0 18px;" id="res-msg"></div>
+          <button class="btn" onclick="endQuiz()">メニューへ戻る</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 頻出ワード集ビュー -->
+    <section id="view-words" class="view">
+      <div class="row-between" style="margin-bottom:10px;">
+        <div style="font-weight:800;font-size:1.05rem;">頻出ワード集（64語）</div>
+        <div class="row-between">
+          <button class="btn btn-sm" id="mode-list-btn" onclick="setWordMode('list')">一覧</button>
+          <button class="btn btn-sub btn-sm" id="mode-card-btn" onclick="setWordMode('card')">カード</button>
+        </div>
+      </div>
+      <input type="search" id="word-search" placeholder="用語・意味で検索..." oninput="renderWords()" />
+      <div class="chip-row" id="word-chips">
+        <button class="chip active" onclick="setWordCat('all', this)">すべて</button>
+        <button class="chip" onclick="setWordCat('ストラテジ', this)">ストラテジ</button>
+        <button class="chip" onclick="setWordCat('マネジメント', this)">マネジメント</button>
+        <button class="chip" onclick="setWordCat('テクノロジ', this)">テクノロジ</button>
+        <button class="chip" onclick="setWordCat('todo', this)">未習得のみ</button>
+      </div>
+
+      <div id="word-list-wrap"></div>
+
+      <div id="word-card-wrap" style="display:none;">
+        <div class="card flash-box" onclick="flipCard()">
+          <span class="badge" id="fc-cat"></span>
+          <div id="fc-front" style="font-size:1.45rem;font-weight:800;margin:10px 0;"></div>
+          <div id="fc-back" style="display:none;font-size:0.95rem;line-height:1.6;"></div>
+          <div class="muted" style="margin-top:14px;font-size:0.75rem;">タップで裏返す</div>
+        </div>
+        <div class="row-between" style="margin-bottom:10px;">
+          <button class="btn btn-sub btn-sm" onclick="moveCard(-1)">‹ 前へ</button>
+          <span class="muted" id="fc-pos">1 / 64</span>
+          <button class="btn btn-sub btn-sm" onclick="moveCard(1)">次へ ›</button>
+        </div>
+        <button class="btn btn-ok" id="fc-done-btn" onclick="toggleCardDone()">習得済みにする</button>
+      </div>
+    </section>
+
+    <!-- 成績・設定ビュー -->
+    <section id="view-stats" class="view">
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:12px;">学習サマリー</div>
+        <div class="grid-2" style="text-align:center;">
+          <div class="card" style="margin:0;">
+            <div class="stat-num" id="st-total">0</div>
+            <div class="stat-label">総解答数</div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="stat-num" id="st-acc">0%</div>
+            <div class="stat-label">全体正答率</div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="stat-num" id="st-wrong">0</div>
+            <div class="stat-label">苦手登録数</div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="stat-num" id="st-words">0/64</div>
+            <div class="stat-label">習得単語</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:10px;">分野別正答率</div>
+        <div id="st-cats"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:10px;">データ管理</div>
+        <button class="btn btn-sub" onclick="resetData()">学習データをリセットする</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('quiz', this)"><span class="ico">📝</span>問題演習</button>
+    <button class="nav-btn" onclick="switchTab('words', this)"><span class="ico">📚</span>頻出ワード</button>
+    <button class="nav-btn" onclick="switchTab('stats', this)"><span class="ico">📊</span>成績・設定</button>
+  </nav>
+
+<script>
+const STORAGE_KEY = 'it_passport_master_v1';
+
+const QUESTIONS = [
+  // ストラテジ系 (16問)
+  { id:'s1', cat:'ストラテジ', q:'自社の強み・弱みと、外部環境の機会・脅威を整理して事業戦略を立案するフレームワークはどれか。', opts:['SWOT分析','バリューチェーン分析','RFM分析','ABC分析'], ans:0, exp:'SWOTはStrength(強み)・Weakness(弱み)・Opportunity(機会)・Threat(脅威)の頭文字です。' },
+  { id:'s2', cat:'ストラテジ', q:'業界の競争要因を「新規参入」「代替品」「買い手」「売り手」「既存競争業者」の5つで分析する手法はどれか。', opts:['PEST分析','ファイブフォース分析','3C分析','PPM'], ans:1, exp:'マイケル・ポーターが提唱したファイブフォース分析は、業界の収益構造や競争激しさを分析します。' },
+  { id:'s3', cat:'ストラテジ', q:'企業経営において、目的や目標を「財務」「顧客」「内部ビジネスプロセス」「学習と成長」の4つの視点で管理する手法はどれか。', opts:['BSC（バランススコアカード）','KPI','CRM','SFA'], ans:0, exp:'BSCは財務指標だけでなく非財務指標も含めた4視点で戦略を実行・評価するフレームワークです。' },
+  { id:'s4', cat:'ストラテジ', q:'新規事業や既存事業を「市場成長率」と「市場占有率」の2軸で分類し、経営資源の配分を最適化する手法はどれか。', opts:['PPM','ブルーオーシャン戦略','ロングテール','SWOT分析'], ans:0, exp:'PPM（プロダクトポートフォリオマネジメント）は、花形・問題児・金のなる木・負け犬の4象限で分類します。' },
+  { id:'s5', cat:'ストラテジ', q:'デジタル技術を活用してビジネスモデルや企業風土そのものを変革し、競争上の優位性を確立する取組はどれか。', opts:['RPA','DX（デジタルトランスフォーメーション）','OA','BPO'], ans:1, exp:'単なるIT化・業務効率化（デジタイゼーション）を超え、価値創出や組織変革を目指すのがDXです。' },
+  { id:'s6', cat:'ストラテジ', q:'IT企業が顧客の事業課題を解決するシステムを継続的に改善しながら提供する際に、契約したサービス水準を保証する仕組みはどれか。', opts:['BCP','SLA','NDA','EULA'], ans:1, exp:'SLA（Service Level Agreement）は稼働率や障害復旧時間などの品質基準を合意する契約です。' },
+  { id:'s7', cat:'ストラテジ', q:'個人情報保護法において、特定の個人を識別できる情報だけでなく、個人識別符号が含まれるものは何に該当するか。', opts:['匿名加工情報','個人情報','営業秘密','パブリックドメイン'], ans:1, exp:'マイナンバーや指紋・DNAなどの個人識別符号を含む情報は個人情報に該当します。' },
+  { id:'s8', cat:'ストラテジ', q:'ソフトウェアのソースコードを無償で公開し、誰でも自由に改良・再配布できる形態を指す用語はどれか。', opts:['プロプライエタリ','OSS（オープンソースソフトウェア）','シェアウェア','SaaS'], ans:1, exp:'OSSはライセンス条件に従うことで、商用利用や改変・再配布が可能なソフトウェアです。' },
+  { id:'s9', cat:'ストラテジ', q:'著作権法において、登録手続きを行わずに創作と同時に自動的に権利が発生する原則を何というか。', opts:['出願主義','無方式主義','先願主義','親告主義'], ans:1, exp:'特許権や商標権は出願・登録が必要（方式主義）ですが、著作権は創作時に自動発生（無方式主義）します。' },
+  { id:'s10', cat:'ストラテジ', q:'売上高が固定費と変動費の合計と等しくなり、利益がゼロになる売上高を何というか。', opts:['安全余裕率','損益分岐点売上高','変動費率','限界利益'], ans:1, exp:'損益分岐点＝固定費÷（1－変動費率）。これを超えると黒字になります。' },
+  { id:'s11', cat:'ストラテジ', q:'企業会計において、売上高から売上原価を差し引いたものはどれか。', opts:['営業利益','売上総利益（粗利益）','経常利益','当期純利益'], ans:1, exp:'売上高－売上原価＝売上総利益。さらに販管費を引くと営業利益になります。' },
+  { id:'s12', cat:'ストラテジ', q:'インターネット上の不特定多数の人々から、少額ずつ資金を調達する仕組みはどれか。', opts:['クラウドソーシング','クラウドファンディング','ファクタリング','サブスクリプション'], ans:1, exp:'資金調達はクラウドファンディング、業務委託はクラウドソーシングです。' },
+  { id:'s13', cat:'ストラテジ', q:'AIに与える指示や質問文を工夫し、望ましい出力を引き出す技術や手法を何というか。', opts:['ファインチューニング','プロンプトエンジニアリング','トークナイズ','RAG'], ans:1, exp:'プロンプトの設計・最適化によって生成AIの回答精度や形式を制御する技術です。' },
+  { id:'s14', cat:'ストラテジ', q:'生成AIがもっともらしいが事実とは異なる誤った情報を生成する現象を何というか。', opts:['ハルシネーション','過学習','バイアス','ドリフト'], ans:0, exp:'幻覚を意味するハルシネーションは、RAGやファクトチェックで対策します。' },
+  { id:'s15', cat:'ストラテジ', q:'自社の製品・サービスの「機能」ではなく、顧客が得る「価値や体験」に焦点を当てて提供するビジネスモデル例として適切なものはどれか。', opts:['買い切り販売','サブスクリプション','スポット契約','OEM生産'], ans:1, exp:'サブスクリプションは所有ではなく継続的な利用体験に課金するモデルです。' },
+  { id:'s16', cat:'ストラテジ', q:'不正競争防止法で「営業秘密」として保護されるための3要件に含まれないものはどれか。', opts:['秘密管理性','有用性','非公知性','特許登録性'], ans:3, exp:'営業秘密の3要件は「秘密管理性」「有用性」「非公知性」です。特許登録は不要です。' },
+
+  // マネジメント系 (16問)
+  { id:'m1', cat:'マネジメント', q:'短い期間（スプリント）で計画・設計・実装・テストを繰り返し、仕様変更に柔軟に対応する開発手法はどれか。', opts:['ウォーターフォールモデル','アジャイル開発','V字モデル','スパイラルモデル'], ans:1, exp:'アジャイル開発（スクラム等）は顧客のフィードバックを素早く反映できるのが特徴です。' },
+  { id:'m2', cat:'マネジメント', q:'システム開発で、前工程が完了してから次工程へ進み、原則として手戻りを行わない開発手法はどれか。', opts:['ウォーターフォールモデル','プロトタイピング','DevOps','XP'], ans:0, exp:'要件定義→設計→開発→テストと順に進むため、大規模で仕様が固まった案件に向きます。' },
+  { id:'m3', cat:'マネジメント', q:'プロジェクトの作業を階層的に細分化し、全体の作業範囲を一覧化した構成図はどれか。', opts:['ガントチャート','WBS','アローダイアグラム','バーンダウンチャート'], ans:1, exp:'WBS（Work Breakdown Structure）は作業分解構成図です。スケジュール管理はガントチャート。' },
+  { id:'m4', cat:'マネジメント', q:'アローダイアグラムにおいて、プロジェクト全体の最短所要期間を決定する最長の経路を何というか。', opts:['マイルストーン','クリティカルパス','スラック','ベースライン'], ans:1, exp:'クリティカルパス上の作業が1日遅れると、プロジェクト全体の完了も1日遅れます。' },
+  { id:'m5', cat:'マネジメント', q:'テスト工程のうち、プログラムの内部構造を意識せず、仕様書に基づいて入力と出力の関係を検証する手法はどれか。', opts:['ホワイトボックステスト','ブラックボックステスト','回帰テスト','負荷テスト'], ans:1, exp:'内部構造を見るのがホワイトボックス、入出力の振る舞いのみを見るのがブラックボックスです。' },
+  { id:'m6', cat:'マネジメント', q:'ソフトウェアの修正や機能追加によって、既存の正常だった機能に不具合が発生していないか確認するテストはどれか。', opts:['単体テスト','受入テスト','リグレッションテスト（回帰テスト）','結合テスト'], ans:2, exp:'変更による悪影響（デグレード）がないかを検証するのがリグレッションテストです。' },
+  { id:'m7', cat:'マネジメント', q:'開発担当（Dev）と運用担当（Ops）が連携し、自動化ツールなどを活用して迅速かつ安定的にリリースを行う考え方はどれか。', opts:['ITIL','DevOps','PMBOK','COBIT'], ans:1, exp:'DevOpsは開発と運用の壁をなくし、継続的インテグレーション／デリバリー（CI/CD）を推進します。' },
+  { id:'m8', cat:'マネジメント', q:'ITサービスマネジメントのベストプラクティスを集めたフレームワークはどれか。', opts:['ITIL','PMBOK','CMMI','ISO 9001'], ans:0, exp:'ITILはインシデント管理や問題管理など、ITサービスの運用・改善の体系的指針です。' },
+  { id:'m9', cat:'マネジメント', q:'インシデント管理の主な目的として最も適切なものはどれか。', opts:['障害の根本原因を徹底的に究明する','サービスをできるだけ早く復旧させ、業務影響を最小化する','ソフトウェアの新機能を追加する','契約金額を再交渉する'], ans:1, exp:'迅速な復旧が「インシデント管理」、根本原因の特定と再発防止が「問題管理」です。' },
+  { id:'m10', cat:'マネジメント', q:'障害や災害が発生した際に、業務を継続または早期復旧させるための計画を何というか。', opts:['BCP（事業継続計画）','SLA','FAQ','KPI'], ans:0, exp:'BCPは災害時などに重要業務を止めない・早期復旧するための計画です。' },
+  { id:'m11', cat:'マネジメント', q:'システム監査において、監査人が被監査部門から独立した立場で客観的に評価を行うべきという原則を何というか。', opts:['正当な注意','独立性','秘密保持','効率性'], ans:1, exp:'監査人の独立性（外観上・精神上の独立）が確保されないと信頼ある監査ができません。' },
+  { id:'m12', cat:'マネジメント', q:'システム開発における変更管理の目的として最も適切なものはどれか。', opts:['開発者の自由な判断で即時本番反映する','変更による影響範囲やリスクを評価・承認してから実施する','すべての仕様変更を禁止する','予算を毎年2倍にする'], ans:1, exp:'変更要求の影響評価・承認・記録を行うことで、障害や混乱を防ぎます。' },
+  { id:'m13', cat:'マネジメント', q:'スクラムにおいて、開発チームが1スプリント（例：2週間）内に達成すべき作業を毎日短時間確認する会議はどれか。', opts:['スプリントレビュー','デイリースクラム','キックオフミーティング','ステアリングコミッティ'], ans:1, exp:'デイリースクラムは毎日15分程度で進捗や障害を共有する定例会です。' },
+  { id:'m14', cat:'マネジメント', q:'システム移行において、旧システムと新システムを一定期間並行稼働させて安全性を確認する方式はどれか。', opts:['一斉移行','段階移行','並行移行','パイロット移行'], ans:2, exp:'コストはかかりますが、問題時に旧システムへ戻りやすくリスクが低いのが並行移行です。' },
+  { id:'m15', cat:'マネジメント', q:'外部の事業者から、システム提案を具体的に求めるために作成・送付する文書はどれか。', opts:['RFI（情報提供依頼書）','RFP（提案依頼書）','NDA（秘密保持契約）','検収書'], ans:1, exp:'情報収集段階がRFI、具体的な提案・見積もり依頼がRFPです。' },
+  { id:'m16', cat:'マネジメント', q:'内部統制の目的として、一般に挙げられないものはどれか。', opts:['業務の有効性及び効率性','財務報告の信頼性','法令等の遵守','競合他社の買収'], ans:3, exp:'内部統制の4目的は、業務の有効性/効率性・財務報告の信頼性・法令遵守・資産の保全です。' },
+
+  // テクノロジ系 (16問)
+  { id:'t1', cat:'テクノロジ', q:'社内ネットワーク内外を問わず「何も信頼しない」ことを前提に、すべてのアクセスを毎回検証するセキュリティモデルはどれか。', opts:['境界防御','ゼロトラスト','DMZ','エアギャップ'], ans:1, exp:'クラウドやリモートワークの普及に伴い、従来の境界防御からゼロトラストへ移行しています。' },
+  { id:'t2', cat:'テクノロジ', q:'取引先や委託先など、セキュリティ対策が比較的弱い関連組織を踏み台にして標的企業へ侵入する攻撃はどれか。', opts:['サプライチェーン攻撃','ブルートフォース攻撃','DoS攻撃','バッファオーバーフロー'], ans:0, exp:'自社だけでなく取引先・利用ソフトウェアの供給網全体での対策が求められます。' },
+  { id:'t3', cat:'テクノロジ', q:'パソコン内のファイルを勝手に暗号化し、復号と引き換えに金銭を要求するマルウェアはどれか。', opts:['スパイウェア','ランサムウェア','アドウェア','ワーム'], ans:1, exp:'ランサム（身代金）ウェア対策には、オフラインバックアップや最新パッチ適用が有効です。' },
+  { id:'t4', cat:'テクノロジ', q:'公開鍵暗号方式において、送信者が受信者へ秘密のデータを送る際に、暗号化に使用する鍵はどれか。', opts:['送信者の秘密鍵','送信者の公開鍵','受信者の公開鍵','受信者の秘密鍵'], ans:2, exp:'「受信者の公開鍵」で暗号化し、復号できるのは受信者だけが持つ「受信者の秘密鍵」です。' },
+  { id:'t5', cat:'テクノロジ', q:'ログイン時に「パスワード」と「スマホに届くワンタイムパスワード」の2つを求める認証方式はどれか。', opts:['シングルサインオン','多要素認証（MFA）','バイオメトリクス','Basic認証'], ans:1, exp:'知識情報・所持情報・生体情報のうち、異なる2要素以上を組み合わせるのが多要素認証です。' },
+  { id:'t6', cat:'テクノロジ', q:'情報セキュリティの3要素（CIA）は、機密性・完全性とあと1つは何か。', opts:['可用性','真正性','責任追跡性','否認防止'], ans:0, exp:'CIAはConfidentiality（機密性）・Integrity（完全性）・Availability（可用性）です。' },
+  { id:'t7', cat:'テクノロジ', q:'生成AIが回答を作成する前に、外部データベースや社内文書から関連情報を検索・参照して精度を高める技術はどれか。', opts:['RAG（検索拡張生成）','GAN','CNN','DNS'], ans:0, exp:'RAGにより最新情報や社内固有の知識を根拠とした回答ができ、ハルシネーションを抑制できます。' },
+  { id:'t8', cat:'テクノロジ', q:'悪意のある入力をAIに与え、本来の制限や指示を無視させて不適切な出力を引き出す攻撃はどれか。', opts:['SQLインジェクション','プロンプトインジェクション','クロスサイトスクリプティング','フィッシング'], ans:1, exp:'生成AI特有の攻撃手法であり、入出力のフィルタリングや権限分離が対策になります。' },
+  { id:'t9', cat:'テクノロジ', q:'複数のコンピュータをインターネット経由で連携させ、利用者が必要な分だけITリソースを借りて使う形態はどれか。', opts:['オンプレミス','クラウドコンピューティング','スタンドアロン','エッジのみ'], ans:1, exp:'SaaS・PaaS・IaaSの3形態があり、初期投資を抑えて柔軟に拡張できます。' },
+  { id:'t10', cat:'テクノロジ', q:'IPアドレスとドメイン名を相互に変換する仕組みはどれか。', opts:['DHCP','DNS','HTTP','SMTP'], ans:1, exp:'DNS（Domain Name System）はインターネット上の電話帳のような役割を果たします。' },
+  { id:'t11', cat:'テクノロジ', q:'リレーショナルデータベースで、表の行を一意に識別するための列（または列の組）を何というか。', opts:['外部キー','主キー','インデックス','ビュー'], ans:1, exp:'主キーは重複せず、NULL（空値）を含めることができません。' },
+  { id:'t12', cat:'テクノロジ', q:'Webアプリケーションの入力欄に悪意あるデータベース操作文を入力し、情報を不正取得する攻撃はどれか。', opts:['DDoS攻撃','SQLインジェクション','中間者攻撃','ゼロデイ攻撃'], ans:1, exp:'対策としてはプレースホルダ（バインド機構）の使用が有効です。' },
+  { id:'t13', cat:'テクノロジ', q:'ソフトウェアの弱点（脆弱性）が公表され、修正プログラムが配布される前に行われる攻撃はどれか。', opts:['ゼロデイ攻撃','ソーシャルエンジニアリング','辞書攻撃','リプレイ攻撃'], ans:0, exp:'対策が0日目の状態を狙うため「ゼロデイ攻撃」と呼ばれます。' },
+  { id:'t14', cat:'テクノロジ', q:'ネットワーク上の通信を暗号化して安全な仮想専用線を構築する技術はどれか。', opts:['LAN','VPN','NFC','Bluetooth'], ans:1, exp:'VPN（Virtual Private Network）は外出先から社内網へ安全に接続する際によく使われます。' },
+  { id:'t15', cat:'テクノロジ', q:'2進数の「1010」を10進数に変換するといくつになるか。', opts:['8','10','12','14'], ans:1, exp:'1×8 + 0×4 + 1×2 + 0×1 = 10 になります。' },
+  { id:'t16', cat:'テクノロジ', q:'AIに大量のデータを与えて学習させ、データに潜む特徴やパターンを自動的に見つけ出す手法はどれか。', opts:['ルールベース','機械学習','RPA','フローチャート'], ans:1, exp:'機械学習には教師あり学習・教師なし学習・強化学習の3種類があります。' }
+];
+
+const WORDS = [
+  // ストラテジ (22)
+  { id:'w1', cat:'ストラテジ', term:'SWOT分析', desc:'強み・弱み・機会・脅威の4要素で経営環境を分析する。', tip:'内部環境＝強み・弱み、外部環境＝機会・脅威。' },
+  { id:'w2', cat:'ストラテジ', term:'3C分析', desc:'Customer（市場・顧客）、Competitor（競合）、Company（自社）の3視点で分析。', tip:'経営戦略の基本フレームワーク。' },
+  { id:'w3', cat:'ストラテジ', term:'PEST分析', desc:'政治・経済・社会・技術の4つのマクロ環境要因を分析。', tip:'Politics, Economy, Society, Technology。' },
+  { id:'w4', cat:'ストラテジ', term:'ファイブフォース分析', desc:'業界の5つの競争要因から収益性・魅力度を評価。', tip:'買い手・売り手の交渉力、代替品、新規参入、既存競争。' },
+  { id:'w5', cat:'ストラテジ', term:'PPM', desc:'市場成長率と市場占有率の2軸で事業を4分類し資源配分を決める。', tip:'花形・問題児・金のなる木・負け犬。' },
+  { id:'w6', cat:'ストラテジ', term:'BSC（バランススコアカード）', desc:'財務・顧客・内部プロセス・学習と成長の4視点で業績管理。', tip:'非財務指標も含めるのがポイント。' },
+  { id:'w7', cat:'ストラテジ', term:'KPI / KGI', desc:'KGIは最終目標、KPIはその達成度を測る中間指標。', tip:'KGI＝Goal、KPI＝Performance。' },
+  { id:'w8', cat:'ストラテジ', term:'DX', desc:'デジタル技術でビジネスモデルや組織風土を変革すること。', tip:'単なるIT化との違いが頻出。' },
+  { id:'w9', cat:'ストラテジ', term:'RPA', desc:'パソコン上の定型業務をソフトウェアロボットで自動化。', tip:'入力・転記などの反復作業に強い。' },
+  { id:'w10', cat:'ストラテジ', term:'ERP', desc:'会計・人事・生産・販売などの基幹業務を統合管理するシステム。', tip:'全社データの一元化が目的。' },
+  { id:'w11', cat:'ストラテジ', term:'CRM', desc:'顧客情報や購入履歴を管理し、長期的な信頼関係を築く手法。', tip:'顧客満足度向上・リピート促進。' },
+  { id:'w12', cat:'ストラテジ', term:'SCM', desc:'調達から製造・配送・販売までの供給網全体を最適化。', tip:'在庫削減やリードタイム短縮。' },
+  { id:'w13', cat:'ストラテジ', term:'SLA', desc:'提供サービスの品質基準（稼働率等）を契約で合意すること。', tip:'違反時のペナルティも定める。' },
+  { id:'w14', cat:'ストラテジ', term:'CSR / ESG', desc:'企業の社会的責任（CSR）と、環境・社会・ガバナンス重視の投資（ESG）。', tip:'SDGsと合わせて出題されやすい。' },
+  { id:'w15', cat:'ストラテジ', term:'NDA', desc:'業務上知り得た秘密情報を第三者に漏らさない契約。', tip:'秘密保持契約。' },
+  { id:'w16', cat:'ストラテジ', term:'個人情報保護法', desc:'個人の権利利益を守るため、個人情報の取扱いを規制する法律。', tip:'要配慮個人情報は取得に本人同意が必要。' },
+  { id:'w17', cat:'ストラテジ', term:'営業秘密の3要件', desc:'秘密管理性・有用性・非公知性の3つを満たす情報。', tip:'不正競争防止法で保護される。' },
+  { id:'w18', cat:'ストラテジ', term:'無方式主義', desc:'出願や登録なしで、創作と同時に著作権が発生する原則。', tip:'産業財産権（特許等）は方式主義。' },
+  { id:'w19', cat:'ストラテジ', term:'損益分岐点', desc:'利益がゼロになる売上高。固定費÷(1－変動費率)。', tip:'売上高がこれを超えると黒字。' },
+  { id:'w20', cat:'ストラテジ', term:'ROE', desc:'自己資本利益率。株主資本を使ってどれだけ利益を出したか。', tip:'当期純利益÷自己資本。' },
+  { id:'w21', cat:'ストラテジ', term:'ハルシネーション', desc:'生成AIが事実と異なるもっともらしい誤情報を出力する現象。', tip:'RAGやファクトチェックで対策。' },
+  { id:'w22', cat:'ストラテジ', term:'プロンプトインジェクション', desc:'悪意ある指示文を入力し、AIの制限を突破する攻撃。', tip:'生成AI特有の脅威。' },
+
+  // マネジメント (20)
+  { id:'w23', cat:'マネジメント', term:'ウォーターフォール', desc:'上流から下流へ順番に進め、原則戻らない開発手法。', tip:'大規模・要件確定案件向き。' },
+  { id:'w24', cat:'マネジメント', term:'アジャイル開発', desc:'短期間で開発・検証を繰り返し、変更に柔軟に対応する手法。', tip:'スクラムが代表例。' },
+  { id:'w25', cat:'マネジメント', term:'スクラム', desc:'スプリント単位で価値を届けるアジャイルの代表的手法。', tip:'プロダクトオーナー・スクラムマスター・開発者。' },
+  { id:'w26', cat:'マネジメント', term:'DevOps', desc:'開発(Dev)と運用(Ops)が連携して迅速に改善・提供する考え方。', tip:'CI/CDの自動化がカギ。' },
+  { id:'w27', cat:'マネジメント', term:'WBS', desc:'プロジェクトの全作業を階層的に分解した構成図。', tip:'作業の抜け漏れを防ぐ。' },
+  { id:'w28', cat:'マネジメント', term:'ガントチャート', desc:'縦軸に作業、横軸に日程をとった棒グラフ状の進捗表。', tip:'スケジュール管理に使用。' },
+  { id:'w29', cat:'マネジメント', term:'クリティカルパス', desc:'日程上の余裕がなく、全体の最短期間を決める最長経路。', tip:'遅延＝プロジェクト全体の遅延。' },
+  { id:'w30', cat:'マネジメント', term:'単体テスト', desc:'モジュールや関数単位で正常に動くか検証するテスト。', tip:'主に開発者が実施。' },
+  { id:'w31', cat:'マネジメント', term:'ブラックボックステスト', desc:'内部構造を見ず、仕様書の入出力のみで検証するテスト。', tip:'同値分割・境界値分析がよく使われる。' },
+  { id:'w32', cat:'マネジメント', term:'リグレッションテスト', desc:'修正後に既存機能へ悪影響が出ていないか確認する回帰テスト。', tip:'デグレード防止が目的。' },
+  { id:'w33', cat:'マネジメント', term:'ITIL', desc:'ITサービスマネジメントの成功事例を集めた指針。', tip:'運用・保守の品質向上。' },
+  { id:'w34', cat:'マネジメント', term:'インシデント管理', desc:'障害発生時にサービスをいち早く復旧させるプロセス。', tip:'原因究明は「問題管理」。' },
+  { id:'w35', cat:'マネジメント', term:'ファシリティマネジメント', desc:'電源・空調・入退室など設備面を安全に管理する活動。', tip:'無停電電源装置(UPS)など。' },
+  { id:'w36', cat:'マネジメント', term:'BCP', desc:'災害や障害時に重要業務を継続・早期復旧する計画。', tip:'事業継続計画。' },
+  { id:'w37', cat:'マネジメント', term:'システム監査', desc:'独立した立場の監査人が情報システムを客観的に評価。', tip:'監査人の独立性が最重要。' },
+  { id:'w38', cat:'マネジメント', term:'RFP', desc:'ベンダに具体的な提案や見積もりを依頼する提案依頼書。', tip:'情報収集はRFI。' },
+  { id:'w39', cat:'マネジメント', term:'職務分掌', desc:'不正やミスを防ぐため、1人に権限を集中させず役割を分ける。', tip:'内部統制の基本。' },
+  { id:'w40', cat:'マネジメント', term:'並行移行', desc:'旧・新システムを一定期間同時に動かし安全に切り替える方式。', tip:'リスクは低いがコストは高い。' },
+  { id:'w41', cat:'マネジメント', term:'マイルストーン', desc:'プロジェクト進捗を確認するための重要な節目・目標日。', tip:'成果物完成や承認日など。' },
+  { id:'w42', cat:'マネジメント', term:'構成管理', desc:'プログラムやドキュメントのバージョン・変更履歴を管理。', tip:'Git等のツールが代表例。' },
+
+  // テクノロジ (22)
+  { id:'w43', cat:'テクノロジ', term:'ゼロトラスト', desc:'社内外を問わず何も信頼せず、毎回認証・検証する考え方。', tip:'クラウド時代の標準モデル。' },
+  { id:'w44', cat:'テクノロジ', term:'サプライチェーン攻撃', desc:'取引先や委託先を踏み台に標的企業を狙う攻撃。', tip:'関連組織全体の対策が必要。' },
+  { id:'w45', cat:'テクノロジ', term:'ランサムウェア', desc:'ファイルを暗号化し復号と引き換えに身代金を要求。', tip:'バックアップの隔離が有効。' },
+  { id:'w46', cat:'テクノロジ', term:'フィッシング', desc:'正規サイトを装った偽メール・偽サイトで認証情報を盗む。', tip:'URL確認と多要素認証で対策。' },
+  { id:'w47', cat:'テクノロジ', term:'ソーシャルエンジニアリング', desc:'人の心理的隙や不注意を突いて秘密情報を盗む手法。', tip:'なりすまし、のぞき見、ゴミ漁り。' },
+  { id:'w48', cat:'テクノロジ', term:'ゼロデイ攻撃', desc:'脆弱性の修正パッチが公開される前に行われる攻撃。', tip:'振る舞い検知等の多層防御が有効。' },
+  { id:'w49', cat:'テクノロジ', term:'多要素認証（MFA）', desc:'知識・所持・生体のうち異なる2要素以上で本人確認。', tip:'パスワード＋ワンタイムパス等。' },
+  { id:'w50', cat:'テクノロジ', term:'SSO', desc:'1回の認証で複数の連携システムへログインできる仕組み。', tip:'シングルサインオン。' },
+  { id:'w51', cat:'テクノロジ', term:'公開鍵暗号方式', desc:'公開鍵で暗号化し、対応する秘密鍵でのみ復号する方式。', tip:'送信時は「受信者の公開鍵」を使う。' },
+  { id:'w52', cat:'テクノロジ', term:'デジタル署名', desc:'送信者の秘密鍵で暗号化し、なりすまし・改ざんを防止。', tip:'真正性と完全性を確認。' },
+  { id:'w53', cat:'テクノロジ', term:'CIA（3要素）', desc:'機密性・完全性・可用性の情報セキュリティ3要素。', tip:'見られない・壊されない・使える。' },
+  { id:'w54', cat:'テクノロジ', term:'VPN', desc:'公衆網上に暗号化された仮想専用線を構築する技術。', tip:'テレワーク時の社内接続に必須。' },
+  { id:'w55', cat:'テクノロジ', term:'DNS', desc:'ドメイン名とIPアドレスを相互に変換する仕組み。', tip:'インターネットの案内役。' },
+  { id:'w56', cat:'テクノロジ', term:'DHCP', desc:'ネットワーク接続端末にIPアドレスを自動割り当て。', tip:'手動設定の手間と重複を防ぐ。' },
+  { id:'w57', cat:'テクノロジ', term:'SaaS / PaaS / IaaS', desc:'クラウドの提供形態（アプリ / 開発基盤 / インフラ）。', tip:'自由度：IaaS＞PaaS＞SaaS。' },
+  { id:'w58', cat:'テクノロジ', term:'主キー', desc:'DBの表でレコードを一意に特定する列。', tip:'重複不可・NULL不可。' },
+  { id:'w59', cat:'テクノロジ', term:'SQLインジェクション', desc:'不正なSQL文を注入しDBから情報を盗む攻撃。', tip:'バインド機構（プレースホルダ）で対策。' },
+  { id:'w60', cat:'テクノロジ', term:'RAG', desc:'外部文書を検索・参照して生成AIの回答精度を高める技術。', tip:'最新・社内データの活用に有効。' },
+  { id:'w61', cat:'テクノロジ', term:'LLM', desc:'大規模言語モデル。膨大なテキストを学習したAIモデル。', tip:'ChatGPTなどの基盤技術。' },
+  { id:'w62', cat:'テクノロジ', term:'機械学習', desc:'データから特徴やパターンを自動学習するAI技術。', tip:'教師あり・なし・強化学習。' },
+  { id:'w63', cat:'テクノロジ', term:'ディープラーニング', desc:'多層ニューラルネットワークで特徴量を自動抽出する学習法。', tip:'画像・音声・自然言語処理で強力。' },
+  { id:'w64', cat:'テクノロジ', term:'ISMS', desc:'情報セキュリティマネジメントシステムの国際規格(ISO 27001)。', tip:'PDCAサイクルで継続的に運用。' }
+];
+
+let state = loadState();
+let qList = [];
+let qIdx = 0;
+let qScore = 0;
+let qAnswered = false;
+let wordCat = 'all';
+let wordMode = 'list';
+let cardList = [];
+let cardIdx = 0;
+let cardFlipped = false;
+
+function defaultState() {
+  return {
+    total: 0,
+    correct: 0,
+    cats: { 'ストラテジ':[0,0], 'マネジメント':[0,0], 'テクノロジ':[0,0] },
+    wrongIds: [],
+    doneWords: [],
+    dark: false
+  };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+  } catch { return defaultState(); }
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function applyTheme() {
+  document.body.classList.toggle('dark', !!state.dark);
+  document.getElementById('themeBtn').textContent = state.dark ? '☀️' : '🌙';
+}
+document.getElementById('themeBtn').onclick = () => {
+  state.dark = !state.dark;
+  saveState();
+  applyTheme();
+};
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (tab === 'words') renderWords();
+  if (tab === 'stats') renderStats();
+  if (tab === 'quiz') updateHomeStats();
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function updateHomeStats() {
+  const acc = state.total ? Math.round((state.correct / state.total) * 100) : 0;
+  document.getElementById('home-acc').textContent = acc + '%';
+  document.getElementById('wrong-btn').textContent = `苦手克服 (${state.wrongIds.length})`; }  function startQuiz(cat, count) { let pool = []; if (cat === 'all') pool = QUESTIONS; else if (cat === 'wrong') pool = QUESTIONS.filter(q => state.wrongIds.includes(q.id)); else pool = QUESTIONS.filter(q => q.cat === cat);  if (!pool.length) { alert('該当する問題がありません。'); return; } qList = shuffle(pool).slice(0, count); qIdx = 0; qScore = 0; document.getElementById('quiz-menu').style.display = 'none'; document.getElementById('quiz-result').style.display = 'none'; document.getElementById('quiz-play').style.display = 'block'; renderQ(); }  function renderQ() { qAnswered = false; const q = qList[qIdx]; document.getElementById('q-cat').textContent = q.cat; document.getElementById('q-counter').textContent = `${qIdx + 1} / ${qList.length}`; document.getElementById('q-prog').style.width = `${((qIdx) / qList.length) * 100}%`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-exp').style.display = 'none';
+  document.getElementById('q-next').style.display = 'none';
+
+  const wrap = document.getElementById('q-opts');
+  wrap.innerHTML = '';
+  q.opts.forEach((txt, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = txt;
+    b.onclick = () => answerQ(i, b);
+    wrap.appendChild(b);
+  });
+}
+
+function answerQ(idx, btn) {
+  if (qAnswered) return;
+  qAnswered = true;
+  const q = qList[qIdx];
+  const btns = document.querySelectorAll('#q-opts .opt');
+  btns.forEach(b => b.disabled = true);
+
+  state.total++;
+  if (!state.cats[q.cat]) state.cats[q.cat] = [0,0];
+  state.cats[q.cat][1]++;
+
+  if (idx === q.ans) {
+    btn.classList.add('correct');
+    qScore++;
+    state.correct++;
+    state.cats[q.cat][0]++;
+    state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+  } else {
+    btn.classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+    if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+  }
+  saveState();
+
+  const exp = document.getElementById('q-exp');
+  exp.innerHTML = `<strong>${idx === q.ans ? '⭕ 正解！' : '❌ 不正解'}</strong><br>${q.exp}`;
+  exp.style.display = 'block';
+  document.getElementById('q-next').style.display = 'inline-flex';
+  document.getElementById('q-next').textContent = qIdx + 1 < qList.length ? '次の問題へ ›' : '結果を見る ›';
+}
+
+function nextQ() {
+  qIdx++;
+  if (qIdx >= qList.length) {
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-result').style.display = 'block';
+    document.getElementById('res-score').textContent = `${qScore} /${qList.length}`;
+    const rate = Math.round((qScore / qList.length) * 100);
+    document.getElementById('res-msg').textContent =
+      rate >= 80 ? '合格ライン突破！その調子です！' :
+      rate >= 60 ? 'あと少し！苦手克服で定着させましょう。' :
+      '頻出ワード集と合わせて復習してみましょう！';
+    updateHomeStats();
+  } else {
+    renderQ();
+  }
+}
+
+function endQuiz() {
+  document.getElementById('quiz-play').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-menu').style.display = 'block';
+  updateHomeStats();
+}
+
+function setWordCat(cat, el) {
+  wordCat = cat;
+  document.querySelectorAll('#word-chips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  cardIdx = 0;
+  renderWords();
+}
+
+function setWordMode(mode) {
+  wordMode = mode;
+  document.getElementById('mode-list-btn').className = mode === 'list' ? 'btn btn-sm' : 'btn btn-sub btn-sm';
+  document.getElementById('mode-card-btn').className = mode === 'card' ? 'btn btn-sm' : 'btn btn-sub btn-sm';
+  document.getElementById('word-list-wrap').style.display = mode === 'list' ? 'block' : 'none';
+  document.getElementById('word-card-wrap').style.display = mode === 'card' ? 'block' : 'none';
+  renderWords();
+}
+
+function getFilteredWords() {
+  const q = document.getElementById('word-search').value.trim().toLowerCase();
+  return WORDS.filter(w => {
+    if (wordCat === 'todo' && state.doneWords.includes(w.id)) return false;
+    if (wordCat !== 'all' && wordCat !== 'todo' && w.cat !== wordCat) return false;
+    if (q && !(w.term.toLowerCase().includes(q) || w.desc.toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+
+function toggleWordDone(id) {
+  if (state.doneWords.includes(id)) state.doneWords = state.doneWords.filter(x => x !== id);
+  else state.doneWords.push(id);
+  saveState();
+  renderWords();
+}
+
+function renderWords() {
+  const list = getFilteredWords();
+  cardList = list;
+  const wrap = document.getElementById('word-list-wrap');
+  wrap.innerHTML = '';
+
+  if (!list.length) {
+    wrap.innerHTML = '<div class="card muted" style="text-align:center;">該当する単語はありません。</div>';
+  } else {
+    list.forEach(w => {
+      const done = state.doneWords.includes(w.id);
+      const div = document.createElement('div');
+      div.className = 'word-item';
+      div.innerHTML = `
+        <div class="word-head" onclick="this.parentElement.classList.toggle('open')">
+          <div>
+            <span class="badge" style="margin-bottom:2px;">${w.cat}</span>
+            <div class="word-term">${w.term}</div>
+          </div>
+          <button class="chk-btn ${done ? 'done' : ''}" onclick="event.stopPropagation();toggleWordDone('${w.id}')">${done ? '済' : '未'}</button>
+        </div>
+        <div class="word-desc">${w.desc}</div>
+        <div class="word-tip"><strong>覚え方・コツ：</strong>${w.tip}</div>
+      `;
+      wrap.appendChild(div);
+    });
+  }
+  renderCard();
+}
+
+function renderCard() {
+  if (!cardList.length) {
+    document.getElementById('fc-cat').textContent = '-';
+    document.getElementById('fc-front').textContent = '単語なし';
+    document.getElementById('fc-back').style.display = 'none';
+    document.getElementById('fc-pos').textContent = '0 / 0';
+    return;
+  }
+  if (cardIdx >= cardList.length) cardIdx = 0;
+  if (cardIdx < 0) cardIdx = cardList.length - 1;
+  const w = cardList[cardIdx];
+  cardFlipped = false;
+  document.getElementById('fc-cat').textContent = w.cat;
+  document.getElementById('fc-front').textContent = w.term;
+  document.getElementById('fc-front').style.display = 'block';
+  document.getElementById('fc-back').innerHTML = `<div>${w.desc}</div><div style="margin-top:8px;color:var(--primary);font-size:0.84rem;">💡 ${w.tip}</div>`;
+  document.getElementById('fc-back').style.display = 'none';
+  document.getElementById('fc-pos').textContent = `${cardIdx + 1} /${cardList.length}`;
+  const done = state.doneWords.includes(w.id);
+  const btn = document.getElementById('fc-done-btn');
+  btn.textContent = done ? '習得済み（解除する）' : '習得済みにする';
+  btn.className = done ? 'btn btn-sub' : 'btn btn-ok';
+}
+
+function flipCard() {
+  if (!cardList.length) return;
+  cardFlipped = !cardFlipped;
+  document.getElementById('fc-front').style.display = cardFlipped ? 'none' : 'block';
+  document.getElementById('fc-back').style.display = cardFlipped ? 'block' : 'none';
+}
+
+function moveCard(d) {
+  if (!cardList.length) return;
+  cardIdx += d;
+  renderCard();
+}
+
+function toggleCardDone() {
+  if (!cardList.length) return;
+  toggleWordDone(cardList[cardIdx].id);
+}
+
+function renderStats() {
+  const acc = state.total ? Math.round((state.correct / state.total) * 100) : 0;
+  document.getElementById('st-total').textContent = state.total;
+  document.getElementById('st-acc').textContent = acc + '%';
+  document.getElementById('st-wrong').textContent = state.wrongIds.length;
+  document.getElementById('st-words').textContent = `${state.doneWords.length}/${WORDS.length}`;
+
+  const wrap = document.getElementById('st-cats');
+  wrap.innerHTML = '';
+  ['ストラテジ', 'マネジメント', 'テクノロジ'].forEach(cat => {
+    const [ok, tot] = state.cats[cat] || [0,0];
+    const p = tot ? Math.round((ok / tot) * 100) : 0;
+    const div = document.createElement('div');
+    div.style.marginBottom = '10px';
+    div.innerHTML = `
+      <div class="row-between" style="font-size:0.86rem;font-weight:700;">
+        <span>${cat}</span><span>${p}% (${ok}/${tot})</span>
+      </div>
+      <div class="progress-bar" style="margin:4px 0 0;"><div class
