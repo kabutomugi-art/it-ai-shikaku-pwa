@@ -1,0 +1,19 @@
+{
+  "name": "IT・AI資格マスター（ITパス/生成AI/G検定）",
+  "short_name": "資格マスター",
+  "description": "ITパスポート・生成AIパスポート・G検定の頻出問題と単語集を1つにまとめたPWA学習アプリ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
