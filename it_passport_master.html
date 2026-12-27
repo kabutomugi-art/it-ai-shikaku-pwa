@@ -587,7 +587,34 @@ function shuffle(arr) {
 function updateHomeStats() {
   const acc = state.total ? Math.round((state.correct / state.total) * 100) : 0;
   document.getElementById('home-acc').textContent = acc + '%';
-  document.getElementById('wrong-btn').textContent = `苦手克服 (${state.wrongIds.length})`; }  function startQuiz(cat, count) { let pool = []; if (cat === 'all') pool = QUESTIONS; else if (cat === 'wrong') pool = QUESTIONS.filter(q => state.wrongIds.includes(q.id)); else pool = QUESTIONS.filter(q => q.cat === cat);  if (!pool.length) { alert('該当する問題がありません。'); return; } qList = shuffle(pool).slice(0, count); qIdx = 0; qScore = 0; document.getElementById('quiz-menu').style.display = 'none'; document.getElementById('quiz-result').style.display = 'none'; document.getElementById('quiz-play').style.display = 'block'; renderQ(); }  function renderQ() { qAnswered = false; const q = qList[qIdx]; document.getElementById('q-cat').textContent = q.cat; document.getElementById('q-counter').textContent = `${qIdx + 1} / ${qList.length}`; document.getElementById('q-prog').style.width = `${((qIdx) / qList.length) * 100}%`;
+  document.getElementById('wrong-btn').textContent = `苦手克服 (${state.wrongIds.length})`;
+}
+
+function startQuiz(cat, count) {
+  let pool = [];
+  if (cat === 'all') pool = QUESTIONS;
+  else if (cat === 'wrong') pool = QUESTIONS.filter(q => state.wrongIds.includes(q.id));
+  else pool = QUESTIONS.filter(q => q.cat === cat);
+
+  if (!pool.length) {
+    alert('該当する問題がありません。');
+    return;
+  }
+  qList = shuffle(pool).slice(0, count);
+  qIdx = 0;
+  qScore = 0;
+  document.getElementById('quiz-menu').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-play').style.display = 'block';
+  renderQ();
+}
+
+function renderQ() {
+  qAnswered = false;
+  const q = qList[qIdx];
+  document.getElementById('q-cat').textContent = q.cat;
+  document.getElementById('q-counter').textContent = `${qIdx + 1} / ${qList.length}`;
+  document.getElementById('q-prog').style.width = `${((qIdx) / qList.length) * 100}%`;
   document.getElementById('q-text').textContent = q.q;
   document.getElementById('q-exp').style.display = 'none';
   document.getElementById('q-next').style.display = 'none';
@@ -639,7 +666,7 @@ function nextQ() {
   if (qIdx >= qList.length) {
     document.getElementById('quiz-play').style.display = 'none';
     document.getElementById('quiz-result').style.display = 'block';
-    document.getElementById('res-score').textContent = `${qScore} /${qList.length}`;
+    document.getElementById('res-score').textContent = `${qScore} / ${qList.length}`;
     const rate = Math.round((qScore / qList.length) * 100);
     document.getElementById('res-msg').textContent =
       rate >= 80 ? '合格ライン突破！その調子です！' :
@@ -739,7 +766,7 @@ function renderCard() {
   document.getElementById('fc-front').style.display = 'block';
   document.getElementById('fc-back').innerHTML = `<div>${w.desc}</div><div style="margin-top:8px;color:var(--primary);font-size:0.84rem;">💡 ${w.tip}</div>`;
   document.getElementById('fc-back').style.display = 'none';
-  document.getElementById('fc-pos').textContent = `${cardIdx + 1} /${cardList.length}`;
+  document.getElementById('fc-pos').textContent = `${cardIdx + 1} / ${cardList.length}`;
   const done = state.doneWords.includes(w.id);
   const btn = document.getElementById('fc-done-btn');
   btn.textContent = done ? '習得済み（解除する）' : '習得済みにする';
@@ -782,4 +809,28 @@ function renderStats() {
       <div class="row-between" style="font-size:0.86rem;font-weight:700;">
         <span>${cat}</span><span>${p}% (${ok}/${tot})</span>
       </div>
-      <div class="progress-bar" style="margin:4px 0 0;"><div class
+      <div class="progress-bar" style="margin:4px 0 0;"><div class="progress-fill" style="width:${p}%"></div></div>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+function resetData() {
+  if (!confirm('学習履歴と習得単語をすべてリセットしますか？')) return;
+  const dark = state.dark;
+  state = defaultState();
+  state.dark = dark;
+  saveState();
+  updateHomeStats();
+  renderStats();
+  renderWords();
+}
+
+applyTheme();
+updateHomeStats();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
