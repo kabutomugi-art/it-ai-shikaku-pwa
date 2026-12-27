@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>G検定 マスター</title>
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="G検定マスター" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #ecfdf5;
+      --card: #ffffff;
+      --text: #064e3b;
+      --sub: #64748b;
+      --border: #e2e8f0;
+      --primary: #059669;
+      --primary-light: #d1fae5;
+      --ok: #0284c7;
+      --ok-bg: #e0f2fe;
+      --ng: #dc2626;
+      --ng-bg: #fee2e2;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+    }
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --sub: #94a3b8;
+      --border: #334155;
+      --primary: #10b981;
+      --primary-light: #064e3b;
+      --ok: #38bdf8;
+      --ok-bg: #0c4a6e;
+      --ng: #f87171;
+      --ng-bg: #7f1d1d;
+      --nav-bg: rgba(30, 41, 59, 0.94);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: calc(env(safe-area-inset-bottom) + 76px);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1rem; }
+    .back-link {
+      text-decoration: none;
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--primary-light);
+    }
+    main { max-width: 600px; margin: 0 auto; padding: 14px 14px 24px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 13px 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sub { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-ok { background: var(--ok); }
+    .btn-sm { padding: 8px 12px; font-size: 0.8rem; width: auto; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--sub);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .q-text { font-size: 1rem; font-weight: 700; margin-bottom: 14px; line-height: 1.55; }
+    .opt {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      margin-bottom: 9px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.92rem;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+    .opt.correct { border-color: var(--primary); background: var(--primary-light); color: var(--text); font-weight: 700; }
+    .opt.wrong { border-color: var(--ng); background: var(--ng-bg); color: var(--text); }
+    .opt:disabled { cursor: default; }
+    .exp {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      border-left: 4px solid var(--primary);
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 6px 0 12px;
+    }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s; }
+    .stat-num { font-size: 1.55rem; font-weight: 800; color: var(--primary); }
+    .stat-label { font-size: 0.76rem; color: var(--sub); }
+    input[type="search"] {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+    .word-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+    }
+    .word-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
+    .word-term { font-weight: 800; font-size: 0.98rem; }
+    .word-desc { font-size: 0.85rem; color: var(--sub); margin-top: 6px; line-height: 1.5; }
+    .word-tip {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+    .word-item.open .word-tip { display: block; }
+    .chk-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--sub);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chk-btn.done { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+    .flash-box {
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px 18px;
+      cursor: pointer;
+      border: 2px solid var(--primary);
+    }
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 30;
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 1.2rem; }
+    .nav-btn.active { color: var(--primary); }
+    .muted { color: var(--sub); font-size: 0.84rem; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" href="./index.html">‹ 一覧</a>
+      <span>G検定 マスター</span>
+    </div>
+    <button class="btn btn-sub btn-sm" id="themeBtn">🌙</button>
+  </header>
+
+  <main>
+    <section id="view-quiz" class="view active">
+      <div id="quiz-menu">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <div style="font-weight:800;font-size:1.05rem;">頻出問題演習（全60問・全6分野）</div>
+              <div class="muted">スピード模試タイマー（1問約41秒目安）対応</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="stat-num" id="home-acc">0%</div>
+              <div class="stat-label">正答率</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn" onclick="startQuiz('all', 10, false)">ランダム10問</button>
+          <button class="btn btn-ok" onclick="startQuiz('all', 20, true)">スピード模試20問</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn btn-sub" onclick="startQuiz('1.AI基礎・動向', 10, false)">1. AI基礎・動向</button>
+          <button class="btn btn-sub" onclick="startQuiz('2.機械学習', 10, false)">2. 機械学習</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn btn-sub" onclick="startQuiz('3.DL概要・要素', 10, false)">3. DL概要・要素</button>
+          <button class="btn btn-sub" onclick="startQuiz('4.DL応用・生成AI', 10, false)">4. DL応用・生成AI</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn btn-sub" onclick="startQuiz('5.数理・統計・実装', 10, false)">5. 数理・統計・実装</button>
+          <button class="btn btn-sub" onclick="startQuiz('6.法律・倫理', 10, false)">6. 法律・倫理</button>
+        </div>
+        <div style="margin-bottom:10px;">
+          <button class="btn btn-sub" onclick="startQuiz('wrong', 99, false)" id="wrong-btn">苦手克服 (0)</button>
+        </div>
+      </div>
+
+      <div id="quiz-play" style="display:none;">
+        <div class="row-between">
+          <span class="badge" id="q-cat"></span>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <span class="muted" id="q-timer" style="font-weight:700;display:none;">⏱ 00:00</span>
+            <span class="muted" id="q-counter">1 / 10</span>
+          </div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="q-prog"></div></div>
+        <div class="card">
+          <div class="q-text" id="q-text"></div>
+          <div id="q-opts"></div>
+          <div class="exp" id="q-exp" style="display:none;"></div>
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-sub" onclick="endQuiz()">中断して戻る</button>
+          <button class="btn" id="q-next" style="display:none;" onclick="nextQ()">次の問題へ ›</button>
+        </div>
+      </div>
+
+      <div id="quiz-result" style="display:none;">
+        <div class="card" style="text-align:center;padding:28px 16px;">
+          <div class="muted" style="margin-bottom:6px;">演習結果</div>
+          <div class="stat-num" style="font-size:2.4rem;" id="res-score">0 / 10</div>
+          <div class="muted" id="res-pace" style="margin-top:4px;"></div>
+          <div style="font-weight:700;margin:8px 0 18px;" id="res-msg"></div>
+          <button class="btn" onclick="endQuiz()">メニューへ戻る</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-words" class="view">
+      <div class="row-between" style="margin-bottom:10px;">
+        <div style="font-weight:800;font-size:1.05rem;">頻出ワード集（72語）</div>
+        <div class="row-between">
+          <button class="btn btn-sm" id="mode-list-btn" onclick="setWordMode('list')">一覧</button>
+          <button class="btn btn-sub btn-sm" id="mode-card-btn" onclick="setWordMode('card')">カード</button>
+        </div>
+      </div>
+      <input type="search" id="word-search" placeholder="用語・意味で検索..." oninput="renderWords()" />
+      <div class="chip-row" id="word-chips">
+        <button class="chip active" onclick="setWordCat('all', this)">すべて</button>
+        <button class="chip" onclick="setWordCat('1.AI基礎・動向', this)">1.AI基礎</button>
+        <button class="chip" onclick="setWordCat('2.機械学習', this)">2.機械学習</button>
+        <button class="chip" onclick="setWordCat('3.DL概要・要素', this)">3.DL要素</button>
+        <button class="chip" onclick="setWordCat('4.DL応用・生成AI', this)">4.DL応用</button>
+        <button class="chip" onclick="setWordCat('5.数理・統計・実装', this)">5.数理・実装</button>
+        <button class="chip" onclick="setWordCat('6.法律・倫理', this)">6.法律・倫理</button>
+        <button class="chip" onclick="setWordCat('todo', this)">未習得のみ</button>
+      </div>
+
+      <div id="word-list-wrap"></div>
+
+      <div id="word-card-wrap" style="display:none;">
+        <div class="card flash-box" onclick="flipCard()">
+          <span class="badge" id="fc-cat"></span>
+          <div id="fc-front" style="font-size:1.45rem;font-weight:800;margin:10px 0;"></div>
+          <div id="fc-back" style="display:none;font-size:0.95rem;line-height:1.6;"></div>
+          <div class="muted" style="margin-top:14px;font-size:0.75rem;">タップで裏返す</div>
+        </div>
+        <div class="row-between" style="margin-bottom:10px;">
+          <button class="btn btn-sub btn-sm" onclick="moveCard(-1)">‹ 前へ</button>
+          <span class="muted" id="fc-pos">1 / 72</span>
+          <button class="btn btn-sub btn-sm" onclick="moveCard(1)">次へ ›</button>
+        </div>
+        <button class="btn btn-ok" id="fc-done-btn" onclick="toggleCardDone()">習得済みにする</button>
+      </div>
+    </section>
+
+    <section id="view-stats" class="view">
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:12px;">学習サマリー</div>
+        <div class="grid-2" style="text-align:center;">
+          <div class="card" style="margin:0;"><div class="stat-num" id="st-total">0</div><div class="stat-label">総解答数</div></div>
+          <div class="card" style="margin:0;"><div class="stat-num" id="st-acc">0%</div><div class="stat-label">全体正答率</div></div>
+          <div class="card" style="margin:0;"><div class="stat-num" id="st-wrong">0</div><div class="stat-label">苦手登録数</div></div>
+          <div class="card" style="margin:0;"><div class="stat-num" id="st-words">0/72</div><div class="stat-label">習得単語</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:10px;">分野別正答率</div>
+        <div id="st-cats"></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:10px;">データ管理</div>
+        <button class="btn btn-sub" onclick="resetData()">学習データをリセットする</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('quiz', this)"><span class="ico">📝</span>問題演習</button>
+    <button class="nav-btn" onclick="switchTab('words', this)"><span class="ico">📚</span>頻出ワード</button>
+    <button class="nav-btn" onclick="switchTab('stats', this)"><span class="ico">📊</span>成績・設定</button>
+  </nav>
+
+<script>
+const STORAGE_KEY = 'gkentei_master_state_v1';
+const CATS = ['1.AI基礎・動向', '2.機械学習', '3.DL概要・要素', '4.DL応用・生成AI', '5.数理・統計・実装', '6.法律・倫理'];
+
+const QUESTIONS = [
+  // 1. AI基礎・動向 (10)
+  { id:'g1_1', cat:'1.AI基礎・動向', q:'ダートマス会議（1956年）で「人工知能（Artificial Intelligence）」という言葉を提唱したのは誰か。', opts:['ジョン・マッカーシー','アラン・チューリング','フランク・ローゼンブラット','ジェフリー・ヒントン'], ans:0, exp:'1956年のダートマス会議はAI研究の出発点とされ、ジョン・マッカーシーが「Artificial Intelligence」を提唱しました。' },
+  { id:'g1_2', cat:'1.AI基礎・動向', q:'機械の知性を判定するテストとしてアラン・チューリングが1950年に提案したものはどれか。', opts:['チューリングテスト','モラベックのパラドックス','ノーフリーランチ定理','バックプロパゲーション'], ans:0, exp:'人間がテキスト等でやり取りし、相手が人間か機械か区別できないかを問うテストです。' },
+  { id:'g1_3', cat:'1.AI基礎・動向', q:'人間にとって難しい高度な推論は計算機にとって比較的容易である一方、幼児でもできる感覚・運動は計算機には難しいという指摘はどれか。', opts:['モラベックのパラドックス','勾配消失問題','次元の呪い','過学習'], ans:0, exp:'記号論理やチェス等より、知覚や身体性・常識的推論の難しさを表す概念です。' },
+  { id:'g1_4', cat:'1.AI基礎・動向', q:'すべての最適化問題に対して、他のアルゴリズムより常に優れた平均性能を発揮する普遍的アルゴリズムは存在しないとする定理はどれか。', opts:['ノーフリーランチ定理','中心極限定理','ベイズの定理','最大エントロピー原理'], ans:0, exp:'問題ごとの特性に合わせてモデルや特徴量を選ぶ必要があることを示します。' },
+  { id:'g1_5', cat:'1.AI基礎・動向', q:'1980年代の第二次AIブームの中心となった技術として最も適切なものはどれか。', opts:['エキスパートシステム','拡散モデル','トランスフォーマー','強化学習'], ans:0, exp:'専門家の知識を「if〜then〜」ルールとして蓄積し推論を行うエキスパートシステムが注目されました。' },
+  { id:'g1_6', cat:'1.AI基礎・動向', q:'特徴量設計を人間が手作業で行う必要がある従来の機械学習に対し、ディープラーニングの大きな特徴はどれか。', opts:['データから階層的に特徴量を自動抽出できる点','データベースを一切使わない点','乱数だけで答えを出す点','学習時間が常に0秒である点'], ans:0, exp:'画像や音声などの生データから有用な特徴表現を自動獲得できるのが強みです。' },
+  { id:'g1_7', cat:'1.AI基礎・動向', q:'シンギュラリティ（技術的特異点）の一般的な説明として適切なものはどれか。', opts:['AIの知能が人類全体の知能を超え、文明や社会に急激な変化をもたらす転換点','通信回線が完全に切断される現象','メモリ容量がマイナスになる現象','ディスプレイの解像度が固定される現象'], ans:0, exp:'レイ・カーツワイルらの議論でも知られ、急速な自己改善ループの文脈で語られます。' },
+  { id:'g1_8', cat:'1.AI基礎・動向', q:'クラウドではなく、スマートフォンやカメラ・センサーなどの端末側で推論処理を行う形態を何というか。', opts:['エッジAI','バッチAI','メインフレーム','テープストレージ'], ans:0, exp:'低遅延・通信量削減・プライバシー保護などの利点があります。' },
+  { id:'g1_9', cat:'1.AI基礎・動向', q:'第一次AIブームにおける代表的なアプローチとして適切なものはどれか。', opts:['探索と推論（迷路やパズルの解法探索など）','大規模言語モデルの事前学習','拡散モデルによる動画生成','RLHF'], ans:0, exp:'探索や推論によって特定の問題を解く研究が進められました。' },
+  { id:'g1_10', cat:'1.AI基礎・動向', q:'AI開発・活用において、データの偏りや透明性不足などが社会的不利益につながるリスクを管理する枠組みはどれか。', opts:['AIガバナンス','デフラグ','RAID','NAT'], ans:0, exp:'技術的対策と組織・ルール面での統制を組み合わせて管理します。' },
+
+  // 2. 機械学習 (10)
+  { id:'g2_1', cat:'2.機械学習', q:'回帰問題におけるモデルの予測誤差を評価する指標として、予測値と実測値の差の二乗平均をとるものはどれか。', opts:['MSE（平均二乗誤差）','適合率','再現率','F1スコア'], ans:0, exp:'Mean Squared Errorの略で、大きな誤差に対して強くペナルティを与える特性があります。' },
+  { id:'g2_2', cat:'2.機械学習', q:'不均衡データや誤検知・見逃しのコストが異なる分類問題において、予測が正と出たもののうち実際に正であった割合を示す指標はどれか。', opts:['適合率（Precision）','決定係数','平均絶対誤差','シルエット係数'], ans:0, exp:'TP / (TP + FP)。見逃しを減らしたい場合は再現率（TP / (TP + FN)）も重視します。' },
+  { id:'g2_3', cat:'2.機械学習', q:'適合率と再現率の調和平均として算出される分類評価指標はどれか。', opts:['F1スコア','RMSE','相関係数','中央値'], ans:0, exp:'2 × (適合率 × 再現率) / (適合率 + 再現率) で求められます。' },
+  { id:'g2_4', cat:'2.機械学習', q:'決定木を多数作成し、多数決や平均によって予測精度を高めるアンサンブル学習手法はどれか。', opts:['ランダムフォレスト','k-means','主成分分析','線形判別分析'], ans:0, exp:'バギングと特徴量のランダム選択を組み合わせ、過学習を抑えつつ高精度化します。' },
+  { id:'g2_5', cat:'2.機械学習', q:'弱学習器を逐次的に学習させ、前のモデルの誤りを重視して重み付けしながら高精度化する手法はどれか。', opts:['ブースティング（勾配ブースティング等）','クラスタリング','次元削減','ホールドアウト'], ans:0, exp:'XGBoostやLightGBMなどが有名で、表形式データで高い性能を発揮します。' },
+  { id:'g2_6', cat:'2.機械学習', q:'2クラスのデータを分離する際、各クラスのデータ点から決定境界までの距離（マージン）を最大化するように境界を引く手法はどれか。', opts:['サポートベクターマシン（SVM）','k-means','DBSCAN','EMアルゴリズム'], ans:0, exp:'カーネルトリックを用いることで非線形な境界にも対応できます。' },
+  { id:'g2_7', cat:'2.機械学習', q:'あらかじめクラスタ数kを指定し、各データ点を最も近い重心に割り当てて重心更新を繰り返すクラスタリング手法はどれか。', opts:['k-means法','ロジスティック回帰','ラッソ回帰','ナイーブベイズ'], ans:0, exp:'非階層的クラスタリングの代表例で、初期値やkの決め方に注意が必要です。' },
+  { id:'g2_8', cat:'2.機械学習', q:'データの分散が最大となる方向を新しい軸として見つけ、情報の損失を抑えながら次元を減らす手法はどれか。', opts:['PCA（主成分分析）','ランダムフォレスト','Q学習','SARSA'], ans:0, exp:'相関の高い変数をまとめて可視化や計算効率化に役立ちます。' },
+  { id:'g2_9', cat:'2.機械学習', q:'回帰モデルの損失関数にL1正則化項を加え、不要な特徴量の重みを厳密に0にしやすい手法はどれか。', opts:['ラッソ回帰（Lasso）','リッジ回帰（Ridge）','k近傍法','階層クラスタリング'], ans:0, exp:'特徴量選択の効果を持ちます。L2正則化はリッジ回帰です。' },
+  { id:'g2_10', cat:'2.機械学習', q:'次元が増えることでデータ空間が疎になり、十分な学習データを得るために必要なサンプル数が爆発的に増える現象はどれか。', opts:['次元の呪い','勾配爆発','データリーク','アンダープランニング'], ans:0, exp:'特徴量次元削減や適切な特徴量選択が対策となります。' },
+
+  // 3. DL概要・要素技術 (10)
+  { id:'g3_1', cat:'3.DL概要・要素', q:'ニューラルネットワークの出力層において、多クラス分類で各クラスの確率和が1になるように変換する活性化関数はどれか。', opts:['ソフトマックス関数','恒等写像','ステップ関数','ReLU'], ans:0, exp:'各クラスの出力を指数関数で変換して正規化し、確率分布として解釈できるようにします。' },
+  { id:'g3_2', cat:'3.DL概要・要素', q:'隠れ層で広く使われ、入力が0以下なら0、0より大きければ入力をそのまま出力する活性化関数はどれか。', opts:['ReLU（正規化線形ユニット）','シグモイド関数','ソフトマックス関数','ステップ関数'], ans:0, exp:'計算が単純で、深い層でも勾配消失が起きにくい特徴があります。' },
+  { id:'g3_3', cat:'3.DL概要・要素', q:'損失関数の勾配を計算し、出力層から入力層へ向かって重みやバイアスを更新するアルゴリズムはどれか。', opts:['誤差逆伝播法（バックプロパゲーション）','主成分分析','k-means','遺伝的アルゴリズム'], ans:0, exp:'連鎖律を用いて効率的に勾配を求め、勾配降下法などでパラメータを更新します。' },
+  { id:'g3_4', cat:'3.DL概要・要素', q:'学習時にランダムに一部のニューロンを無効化（0にする）ことで、特定の経路への依存を減らし過学習を防ぐ手法はどれか。', opts:['ドロップアウト','バッチ正規化','パディング','ストライド'], ans:0, exp:'推論時はすべてのニューロンを使い、学習時のスケーリングを調整します。' },
+  { id:'g3_5', cat:'3.DL概要・要素', q:'ミニバッチ単位で活性化の分布を正規化し、学習の安定化や高速化に寄与する手法はどれか。', opts:['バッチ正規化（Batch Normalization）','ワンホットエンコーディング','グリッドサーチ','コサイン類似度'], ans:0, exp:'内部共変量シフトの抑制などに効果があるとされます。' },
+  { id:'g3_6', cat:'3.DL概要・要素', q:'勾配降下法において、モーメンタムや適応的学習率の考え方を組み合わせた代表的な最適化手法はどれか。', opts:['Adam','k-means','PCA','ROC-AUC'], ans:0, exp:'深層学習で広く使われる最適化アルゴリズムの一つです。' },
+  { id:'g3_7', cat:'3.DL概要・要素', q:'畳み込みニューラルネットワーク（CNN）において、空間的な位置ずれに対するロバスト性や特徴の集約を行う処理はどれか。', opts:['プーリング層','トークナイザ','決定木','サポートベクター'], ans:0, exp:'MaxプーリングやAverageプーリングなどが使われます。' },
+  { id:'g3_8', cat:'3.DL概要・要素', q:'時系列データを扱う際、過去の隠れ状態を保持しながら順序情報を処理するネットワークの総称はどれか。', opts:['RNN（再帰型ニューラルネットワーク）','AutoEncoder','GAN','Diffusion'], ans:0, exp:'長期依存を扱いやすくしたLSTMやGRUなどの発展形があります。' },
+  { id:'g3_9', cat:'3.DL概要・要素', q:'入力データを低次元に圧縮（エンコード）した後、元の入力に近い形へ復元（デコード）するように学習するモデルはどれか。', opts:['オートエンコーダ（自己符号化器）','ランダムフォレスト','ナイーブベイズ','SVM'], ans:0, exp:'異常検知や特徴抽出、ノイズ除去などに利用されます。' },
+  { id:'g3_10', cat:'3.DL概要・要素', q:'あるタスクで学習したモデルの重み・知識を、別の関連タスクの学習に活用する手法はどれか。', opts:['転移学習','グリッドサーチ','階層クラスタリング','過学習'], ans:0, exp:'少ないデータでも効率よく高精度なモデルを構築しやすくなります。' },
+
+  // 4. DL応用・生成AI (10)
+  { id:'g4_1', cat:'4.DL応用・生成AI', q:'敵対的生成ネットワーク（GAN）を構成する2つのネットワークはどれか。', opts:['生成器（Generator）と識別器（Discriminator）','符号器と翻訳器','検索器と評価器','主成分と固有値'], ans:0, exp:'本物に近い偽データを生成しようとする生成器と、真偽を見分けようとする識別器が競い合います。' },
+  { id:'g4_2', cat:'4.DL応用・生成AI', q:'画像中の各画素がどの物体クラスに属するかをピクセル単位で分類するタスクはどれか。', opts:['セマンティックセグメンテーション','回帰分析','アソシエーション分析','時系列分解'], ans:0, exp:'自動運転や医療画像解析などで領域を精密に把握する際に使われます。' },
+  { id:'g4_3', cat:'4.DL応用・生成AI', q:'画像内にある物体の種類と位置（バウンディングボックス等）を特定するタスクはどれか。', opts:['物体検出（Object Detection）','次元削減','主成分分析','クラスタリング'], ans:0, exp:'YOLOやFaster R-CNNなどの手法が知られています。' },
+  { id:'g4_4', cat:'4.DL応用・生成AI', q:'Transformerにおける自己注意機構（Self-Attention）の役割として適切なものはどれか。', opts:['系列内の各要素が他の要素とどの程度関連するかを重み付けして文脈を捉える','画像ファイルをZIP形式に圧縮する','CPUの温度を下げる','SQLの主キーを自動生成する'], ans:0, exp:'離れた位置にある単語同士の関係も直接捉えられるため、長文処理に強みがあります。' },
+  { id:'g4_5', cat:'4.DL応用・生成AI', q:'外部文書の検索結果とLLMを組み合わせ、事実に基づいた回答生成を支援するアーキテクチャはどれか。', opts:['RAG','CNN','GAN','k-means'], ans:0, exp:'知識の更新や根拠提示をしやすくする実用アーキテクチャです。' },
+  { id:'g4_6', cat:'4.DL応用・生成AI', q:'事前学習済みモデルの全重みを更新せず、低ランク行列の分解などで少数のパラメータを追加学習する手法はどれか。', opts:['LoRA（Low-Rank Adaptation）','バギング','ボロノイ分割','勾配ブースティング'], ans:0, exp:'計算資源やメモリを抑えつつファインチューニングを行える代表的なPEFT手法です。' },
+  { id:'g4_7', cat:'4.DL応用・生成AI', q:'モデルパラメータの数値表現を32bit浮動小数点数から8bitや4bitなどに下げてメモリや計算を削減する手法はどれか。', opts:['量子化（Quantization）','パディング','データ拡張','クロスバリデーション'], ans:0, exp:'モデルサイズの削減や推論高速化に役立ちます。' },
+  { id:'g4_8', cat:'4.DL応用・生成AI', q:'音声をテキストに変換するタスクを何というか。', opts:['自動音声認識（ASR）','画像キャプション生成','物体追跡','異常検知'], ans:0, exp:'文字起こしや音声インタフェースの基盤技術です。' },
+  { id:'g4_9', cat:'4.DL応用・生成AI', q:'テキストから音声を合成するタスクを何というか。', opts:['音声合成（TTS）','次元削減','クラスタリング','特徴量選択'], ans:0, exp:'Text-to-Speechの略で、読み上げや対話システムに用いられます。' },
+  { id:'g4_10', cat:'4.DL応用・生成AI', q:'モデルの出力が好みや安全基準に沿うよう、人間やAIの評価フィードバックを用いて最適化する手法はどれか。', opts:['RLHF / DPOなどのアライメント手法','主成分分析','k-means','ヒストグラム均等化'], ans:0, exp:'Helpful・Honest・Harmlessな挙動へ近づけるために用いられます。' },
+
+  // 5. 数理・統計・実装 (10)
+  { id:'g5_1', cat:'5.数理・統計・実装', q:'事象Aが起こったという条件のもとで、事象Bが起こる確率を何というか。', opts:['条件付き確率','周辺分布','標準偏差','四分位範囲'], ans:0, exp:'ベイズの定理の基盤となる概念で、スパムフィルタや推薦などにも応用されます。' },
+  { id:'g5_2', cat:'5.数理・統計・実装', q:'2つの変数の線形な関係の強さを表し、-1から1までの値をとる指標はどれか。', opts:['相関係数','適合率','再現率','エントロピー'], ans:0, exp:'1に近いほど強い正の相関、-1に近いほど強い負の相関を示します（相関があっても因果とは限りません）。' },
+  { id:'g5_3', cat:'5.数理・統計・実装', q:'「相関関係があること」と「因果関係があること」の違いに関する適切な記述はどれか。', opts:['2変数に相関があっても、第三の変数（交絡因子）の影響や偶然のケースがあり因果とは限らない','相関係数が0.5以上なら必ず因果関係がある','因果関係があれば相関係数は常に0になる','相関と因果は完全に同じ意味である'], ans:0, exp:'交絡因子の存在や擬似相関に注意が必要です。' },
+  { id:'g5_4', cat:'5.数理・統計・実装', q:'データを学習用・検証用・テスト用に分けたり、k分割交差検証（K-Fold Cross Validation）を行ったりする主な目的は何か。', opts:['未知データに対する汎化性能を偏りなく評価するため','学習データの件数を増やすため','グラフの色を変えるため','GPUのファンを止めるため'], ans:0, exp:'テストデータを学習に混ぜてしまうデータリークを防ぐことが重要です。' },
+  { id:'g5_5', cat:'5.数理・統計・実装', q:'平均0・分散1の標準正規分布において、平均から標準偏差1つ分（±1σ）の範囲に含まれる割合の目安はどれか。', opts:['約68%','約10%','約99.9%','約25%'], ans:0, exp:'±1σで約68.3%、±2σで約95.4%、±3σで約99.7%が目安です。' },
+  { id:'g5_6', cat:'5.数理・統計・実装', q:'機械学習プロジェクトで、学習データの特徴量がテストデータ側にも漏れ込んでしまい、過度に高い評価値が出てしまう問題はどれか。', opts:['データリーク（Data Leakage）','バッチ正規化','ドロップアウト','プーリング'], ans:0, exp:'前処理（スケーリングや特徴量作成）を学習データのみでフィットさせる等の対策が必要です。' },
+  { id:'g5_7', cat:'5.数理・統計・実装', q:'モデルを本番環境にデプロイした後、入力データの分布変化などにより予測精度が低下していく現象を何というか。', opts:['データドリフト（モデル劣化・ドリフト）','バックプロパゲーション','ワンホット化','パディング'], ans:0, exp:'運用後のモニタリングと再学習の仕組みが重要です。' },
+  { id:'g5_8', cat:'5.数理・統計・実装', q:'機械学習モデルのライフサイクル（開発・学習・検証・デプロイ・監視・再学習）を継続的・自動化する運用プラクティスはどれか。', opts:['MLOps','FTP','DNS','SMTP'], ans:0, exp:'DevOpsの考え方を機械学習システムの運用に適用したものです。' },
+  { id:'g5_9', cat:'5.数理・統計・実装', q:'外れ値の影響を受けにくく、データを小さい順に並べたときの中央に位置する代表値はどれか。', opts:['中央値（メディアン）','算術平均','分散','標準偏差'], ans:0, exp:'所得や住宅価格など歪んだ分布の代表値としてよく用いられます。' },
+  { id:'g5_10', cat:'5.数理・統計・実装', q:'二値分類モデルの識別性能を閾値変化に対して評価するROC曲線の下部面積を表す指標はどれか。', opts:['AUC（ROC-AUC）','MSE','MAE','R2スコア'], ans:0, exp:'1に近いほど識別性能が高く、0.5程度はランダム水準に相当します。' },
+
+  // 6. 法律・倫理 (10)
+  { id:'g6_1', cat:'6.法律・倫理', q:'日本の著作権法において、著作物とは「思想又は感情を創作的に表現したものであつて、文芸、学術、美術又は音楽の範囲に属するもの」と定義されている。AI生成物の扱いに関する重要な論点はどれか。', opts:['人間の思想・感情の創作的表現といえるか（創作的寄与の有無など）','GPUのメーカーはどこか','プログラミング言語がPythonかどうか','ファイルサイズが1MBを超えるか'], ans:0, exp:'単なる出力ではなく、人間の創作的意図や創作的寄与が認められるかが検討されます。' },
+  { id:'g6_2', cat:'6.法律・倫理', q:'個人情報保護法における「要配慮個人情報」の例として適切なものはどれか。', opts:['病歴、信条、社会的身分、犯罪の経歴など','好きなラーメンの味','よく使うブラウザの種類','画面の明るさ設定'], ans:0, exp:'不当な差別や偏見が生じないよう特に配慮が必要な情報であり、取得時の原則同意が必要です。' },
+  { id:'g6_3', cat:'6.法律・倫理', q:'他人の著作物をAIで学習させたり生成物を公開したりする際、契約や利用規約の確認が必要な理由として適切なものはどれか。', opts:['データセットやAPI・サービスの利用条件（商用利用可否・クレジット表記・学習禁止等）が定められている場合があるため','規約は読まなくても法的責任が一切発生しないため','すべてのデータがパブリックドメイン扱いになるため','著作権は1日で消滅するため'], ans:0, exp:'法律だけでなく、利用するデータやサービスの規約・ライセンス条件の確認が不可欠です。' },
+  { id:'g6_4', cat:'6.法律・倫理', q:'AIシステムの安全性・信頼性を高めるための取組として、開発・提供・利用の各段階で意識すべき観点に含まれないものはどれか。', opts:['公平性・透明性・説明責任・堅牢性','意図的な情報漏洩の推奨','差別的出力の放置','テスト工程の完全省略'], ans:0, exp:'公平性・透明性・説明責任・堅牢性などはAI倫理・ガバナンスの中核的観点です。' },
+  { id:'g6_5', cat:'6.法律・倫理', q:'AIに悪意ある入力を与えて誤作動や機密情報の漏出を誘発する敵対的攻撃の考え方に関わる用語はどれか。', opts:['敵対的攻撃（Adversarial Attack）','バッチサイズ','エポック数','学習率'], ans:0, exp:'画像への微小ノイズ混入による誤認識や、プロンプトインジェクションなどが含まれます。' },
+  { id:'g6_6', cat:'6.法律・倫理', q:'企業の営業秘密を不正に取得・開示する行為を規制し、秘密管理性・有用性・非公知性の要件を定める法律はどれか。', opts:['不正競争防止法','建築基準法','道路交通法','消防法'], ans:0, exp:'AI開発・活用においても学習データやモデル重み・ノウハウ等の管理が重要です。' },
+  { id:'g6_7', cat:'6.法律・倫理', q:'生成AIが誤った情報を事実のように出力した記事やSNS投稿を、事実確認せずに拡散・公開した場合に起こり得る問題はどれか。', opts:['デマ・誤情報の拡散、信用失墜、名誉毀損などのリスク','サーバーの自動冷却','電気代の無料化','パスワードの自動変更'], ans:0, exp:'ファクトチェックと責任ある発信が求められます。' },
+  { id:'g6_8', cat:'6.法律・倫理', q:'AIの判断によって不利益を受けた個人から説明を求められた際に備え、モデルやデータの記録を残す意義は何か。', opts:['検証可能性や説明責任（アカウンタビリティ）を果たすため','ログ容量を故意に増やすため','監査を妨害するため','開発履歴を消すため'], ans:0, exp:'データ系譜やモデルバージョン、学習条件の記録が役立ちます。' },
+  { id:'g6_9', cat:'6.法律・倫理', q:'AI倫理原則における「人間中心（Human-centric）」の考え方として最も適切なものはどれか。', opts:['AIは人間の尊厳や基本的人権を尊重し、人間の能力を拡張・支援するために活用されるべきとする考え方','人間の権利よりAIの効率を常に最優先する考え方','AIの判断に人間が一切介入しない考え方','技術開発を完全に停止する考え方'], ans:0, exp:'内閣府の「人間中心のAI社会原則」などでも重視される基本理念です。' },
+  { id:'g6_10', cat:'6.法律・倫理', q:'他者の氏名・肖像などが持つ経済的価値（顧客吸引力）を無断で商業利用する際に関わる権利はどれか。', opts:['パブリシティ権','特許権','実用新案権','意匠権'], ans:0, exp:'著名人等の肖像や氏名を無断で広告・商品等に利用するリスクに関わります。' }
+];
+
+const WORDS = [
+  // 1. AI基礎・動向 (12)
+  { id:'gw1', cat:'1.AI基礎・動向', term:'チューリングテスト', desc:'対話を通じて機械が人間と区別できない知性を示すか測るテスト。', tip:'1950年にアラン・チューリングが提案。' },
+  { id:'gw2', cat:'1.AI基礎・動向', term:'ダートマス会議', desc:'1956年に開催され、AIという用語が提唱された会議。', tip:'AI研究の歴史的出発点として頻出。' },
+  { id:'gw3', cat:'1.AI基礎・動向', term:'エキスパートシステム', desc:'専門家の知識をルールベース化して推論を行うシステム。', tip:'第二次AIブームの中心技術。' },
+  { id:'gw4', cat:'1.AI基礎・動向', term:'モラベックのパラドックス', desc:'高度な推論より、感覚運動や常識的処理の自動化の方が難しいという現象。', tip:'身体性や日常感覚の難しさを示す。' },
+  { id:'gw5', cat:'1.AI基礎・動向', term:'ノーフリーランチ定理', desc:'すべての問題に万能な最適化アルゴリズムは存在しないとする定理。', tip:'問題ごとの適切なモデル選択が重要。' },
+  { id:'gw6', cat:'1.AI基礎・動向', term:'シンギュラリティ', desc:'AIの知能が人類を超え、社会構造が急激に変化する転換点。', tip:'技術的特異点。' },
+  { id:'gw7', cat:'1.AI基礎・動向', term:'エッジAI', desc:'クラウドではなく端末側でAI推論を実行する仕組み。', tip:'低遅延・通信削減・プライバシー保護に有利。' },
+  { id:'gw8', cat:'1.AI基礎・動向', term:'探索と推論', desc:'状態空間の探索や論理推論によって問題を解く初期AIの手法。', tip:'第一次AIブームの代表的手法。' },
+  { id:'gw9', cat:'1.AI基礎・動向', term:'フレーム問題', desc:'無関係な事象を除外しつつ、変化する状況だけを適切に扱う難しさ。', tip:'常識推論や状況変化のモデリングに関わる課題。' },
+  { id:'gw10', cat:'1.AI基礎・動向', term:'シンボルグラウンディング問題', desc:'記号・言葉と、現実世界の意味や感覚とを結びつける問題。', tip:'記号接地問題とも呼ばれる。' },
+  { id:'gw11', cat:'1.AI基礎・動向', term:'AIガバナンス', desc:'AIを安全・適正に運用するためのルール・体制・評価の枠組み。', tip:'技術と制度・運用の両輪が重要。' },
+  { id:'gw12', cat:'1.AI基礎・動向', term:'特化型AI（ANI）', desc:'音声認識や画像判定など特定の課題に特化したAI。', tip:'現在の実用AIの多くが該当。' },
+
+  // 2. 機械学習 (12)
+  { id:'gw13', cat:'2.機械学習', term:'MSE / RMSE', desc:'回帰の誤差指標。MSEは二乗平均誤差、RMSEはその平方根。', tip:'外れ値の影響を受けやすい。' },
+  { id:'gw14', cat:'2.機械学習', term:'適合率（Precision）', desc:'正と予測したもののうち、実際に正であった割合。', tip:'FP（偽陽性）を減らしたいときに重視。' },
+  { id:'gw15', cat:'2.機械学習', term:'再現率（Recall）', desc:'実際に正であるもののうち、正と予測できた割合。', tip:'FN（偽陰性・見逃し）を減らしたいときに重視。' },
+  { id:'gw16', cat:'2.機械学習', term:'F1スコア', desc:'適合率と再現率の調和平均。', tip:'両者のバランスを1つの指標で見る。' },
+  { id:'gw17', cat:'2.機械学習', term:'ランダムフォレスト', desc:'多数の決定木を組み合わせるアンサンブル学習手法。', tip:'バギング＋特徴量ランダム選択。' },
+  { id:'gw18', cat:'2.機械学習', term:'ブースティング', desc:'弱学習器を順番に学習させ、誤りを補いながら精度を高める手法。', tip:'XGBoost / LightGBMなどが代表。' },
+  { id:'gw19', cat:'2.機械学習', term:'SVM', desc:'クラス間のマージンを最大化するように識別境界を引く手法。', tip:'カーネル法で非線形分離も可能。' },
+  { id:'gw20', cat:'2.機械学習', term:'k-means法', desc:'クラスタ数kを指定してデータをk個のグループに分ける手法。', tip:'非階層的クラスタリングの代表。' },
+  { id:'gw21', cat:'2.機械学習', term:'PCA（主成分分析）', desc:'データの分散を最大化する軸へ射影して次元削減する手法。', tip:'教師なし学習の次元削減。' },
+  { id:'gw22', cat:'2.機械学習', term:'ラッソ回帰 / リッジ回帰', desc:'L1正則化（ラッソ）とL2正則化（リッジ）を用いた回帰手法。', tip:'ラッソは重みを0にしやすく変数選択に役立つ。' },
+  { id:'gw23', cat:'2.機械学習', term:'次元の呪い', desc:'特徴量次元が増えると空間が疎になり、学習が困難になる現象。', tip:'次元削減や特徴量選択で対策。' },
+  { id:'gw24', cat:'2.機械学習', term:'ROC-AUC', desc:'閾値変化に対するTPRとFPRの関係（ROC）の面積。', tip:'1に近いほど分類性能が高い。' },
+
+  // 3. DL概要・要素 (12)
+  { id:'gw25', cat:'3.DL概要・要素', term:'ReLU', desc:'max(0, x) で表される代表的な活性化関数。', tip:'勾配消失を抑えやすく計算も高速。' },
+  { id:'gw26', cat:'3.DL概要・要素', term:'ソフトマックス関数', desc:'出力を確率分布（合計1）に変換する活性化関数。', tip:'多クラス分類の出力層でよく使用。' },
+  { id:'gw27', cat:'3.DL概要・要素', term:'誤差逆伝播法', desc:'出力側の誤差から勾配を逆向きに計算して重みを更新する手法。', tip:'ニューラルネットワーク学習の基本。' },
+  { id:'gw28', cat:'3.DL概要・要素', term:'勾配消失問題', desc:'多層化や活性化関数の性質により、勾配が小さくなり学習が進まない現象。', tip:'ReLUや残差接続（ResNet）等で緩和。' },
+  { id:'gw29', cat:'3.DL概要・要素', term:'ドロップアウト', desc:'学習時に一部ユニットを無効化して過学習を抑える正則化手法。', tip:'推論時は無効化せずスケーリング調整。' },
+  { id:'gw30', cat:'3.DL概要・要素', term:'バッチ正規化', desc:'ミニバッチごとに分布を正規化して学習を安定・高速化する手法。', tip:'Batch Normalization。' },
+  { id:'gw31', cat:'3.DL概要・要素', term:'Adam', desc:'モーメンタムと適応的学習率を組み合わせた最適化アルゴリズム。', tip:'深層学習で広く使われる。' },
+  { id:'gw32', cat:'3.DL概要・要素', term:'CNN', desc:'畳み込み層とプーリング層を中心とする画像処理向けネットワーク。', tip:'空間構造を保ったまま特徴抽出。' },
+  { id:'gw33', cat:'3.DL概要・要素', term:'RNN / LSTM', desc:'系列・時系列データを扱う再帰型ネットワークと長期記憶改良版。', tip:'LSTMは長期依存の勾配消失を緩和。' },
+  { id:'gw34', cat:'3.DL概要・要素', term:'オートエンコーダ', desc:'入力を圧縮して再構成するよう学習するモデル。', tip:'異常検知や次元圧縮に利用。' },
+  { id:'gw35', cat:'3.DL概要・要素', term:'転移学習', desc:'他タスクで学習したモデルの知識を別タスクへ転用する手法。', tip:'データが少ない場合に有効。' },
+  { id:'gw36', cat:'3.DL概要・要素', term:'残差接続（Skip Connection）', desc:'層を飛び越えて入力を加算する構造。', tip:'ResNetで超多層化を可能にした要素技術。' },
+
+  // 4. DL応用・生成AI (12)
+  { id:'gw37', cat:'4.DL応用・生成AI', term:'GAN', desc:'生成器と識別器を競わせてデータ生成を行う枠組み。', tip:'Generative Adversarial Networks。' },
+  { id:'gw38', cat:'4.DL応用・生成AI', term:'拡散モデル', desc:'ノイズ除去過程を学習して画像や動画を生成するモデル。', tip:'近年の画像生成AIの中核技術。' },
+  { id:'gw39', cat:'4.DL応用・生成AI', term:'Self-Attention', desc:'入力系列内の要素同士の関連度を計算して文脈を捉える機構。', tip:'Transformerの核となる仕組み。' },
+  { id:'gw40', cat:'4.DL応用・生成AI', term:'セマンティックセグメンテーション', desc:'画像をピクセル単位でクラス分類するタスク。', tip:'領域ごとの輪郭把握に活用。' },
+  { id:'gw41', cat:'4.DL応用・生成AI', term:'物体検出', desc:'画像内の物体のクラスと位置（領域）を特定するタスク。', tip:'YOLOなどが代表的。' },
+  { id:'gw42', cat:'4.DL応用・生成AI', term:'RAG', desc:'外部検索で得た根拠情報をプロンプトに組み込んで生成する手法。', tip:'ハルシネーション対策や最新知識反映に有効。' },
+  { id:'gw43', cat:'4.DL応用・生成AI', term:'LoRA', desc:'低ランク行列を用いて少ないパラメータで追加学習する手法。', tip:'計算コストを抑えた適応学習。' },
+  { id:'gw44', cat:'4.DL応用・生成AI', term:'量子化', desc:'重みや活性化の数値精度を下げて軽量化・高速化する手法。', tip:'メモリ削減と推論速度向上に寄与。' },
+  { id:'gw45', cat:'4.DL応用・生成AI', term:'RLHF / DPO', desc:'人間の選好や評価フィードバックに沿ってモデルを調整する手法。', tip:'有用性・安全性の向上に利用。' },
+  { id:'gw46', cat:'4.DL応用・生成AI', term:'マルチモーダルモデル', desc:'テキスト・画像・音声などを横断的に理解・生成できるモデル。', tip:'複数モダリティの統合処理。' },
+  { id:'gw47', cat:'4.DL応用・生成AI', term:'ASR / TTS', desc:'ASRは音声認識、TTSは音声合成。', tip:'音声入出力システムの基礎技術。' },
+  { id:'gw48', cat:'4.DL応用・生成AI', term:'AIエージェント', desc:'自律的に計画を立て、外部ツールや検索を実行して目標を達成するAI。', tip:'マルチステップのタスク遂行。' },
+
+  // 5. 数理・統計・実装 (12)
+  { id:'gw49', cat:'5.数理・統計・実装', term:'条件付き確率・ベイズの定理', desc:'ある事象が起きた条件のもとでの確率と、事後確率の更新則。', tip:'事前確率から事後確率を更新。' },
+  { id:'gw50', cat:'5.数理・統計・実装', term:'相関係数', desc:'2変数間の線形な相関の強さを示す指標（-1〜1）。', tip:'相関関係＝因果関係ではない点に注意。' },
+  { id:'gw51', cat:'5.数理・統計・実装', term:'交絡因子 / 擬似相関', desc:'見かけ上の相関を生む第三の要因や、因果がないのに相関が出る現象。', tip:'因果推論やデータ分析での重要注意点。' },
+  { id:'gw52', cat:'5.数理・統計・実装', term:'交差検証（Cross Validation）', desc:'データを複数分割して学習と検証を繰り返し、汎化性能を測る手法。', tip:'分割の偏りを抑えて評価できる。' },
+  { id:'gw53', cat:'5.数理・統計・実装', term:'データリーク', desc:'本来使えない未来の情報やテスト側の情報が学習に混入する問題。', tip:'評価スコアが実力より高く出てしまう原因。' },
+  { id:'gw54', cat:'5.数理・統計・実装', term:'データドリフト', desc:'運用中に実データの分布が変化し、モデル性能が低下する現象。', tip:'定期的な監視と再学習が必要。' },
+  { id:'gw55', cat:'5.数理・統計・実装', term:'MLOps', desc:'機械学習モデルの開発からデプロイ・監視・再学習までを継続運用する手法。', tip:'再現性と運用自動化が鍵。' },
+  { id:'gw56', cat:'5.数理・統計・実装', term:'正規分布・標準偏差', desc:'左右対称の釣鐘型分布と、データのばらつき度合いを示す指標。', tip:'±1σで約68%、±2σで約95%。' },
+  { id:'gw57', cat:'5.数理・統計・実装', term:'中央値（メディアン）', desc:'データを並べたときの真ん中の値。', tip:'極端な外れ値の影響を受けにくい。' },
+  { id:'gw58', cat:'5.数理・統計・実装', term:'混同行列（Confusion Matrix）', desc:'予測結果と実際の正解の4パターン（TP/FP/FN/TN）を整理した表。', tip:'適合率・再現率などの算出元。' },
+  { id:'gw59', cat:'5.数理・統計・実装', term:'決定係数（R²）', desc:'回帰モデルが目的変数の変動をどの程度説明できているかを示す指標。', tip:'1に近いほど当てはまりが良い。' },
+  { id:'gw60', cat:'5.数理・統計・実装', term:'特徴量エンジニアリング', desc:'ドメイン知識に基づき、予測に有用な特徴量を作成・変換すること。', tip:'モデル性能を大きく左右する工程。' },
+
+  // 6. 法律・倫理 (12)
+  { id:'gw61', cat:'6.法律・倫理', term:'著作物性・創作的寄与', desc:'著作物として保護されるかに関わる、人間の創作的意図や関与の程度。', tip:'AI生成物の著作権論点で重要。' },
+  { id:'gw62', cat:'6.法律・倫理', term:'要配慮個人情報', desc:'不当な差別・偏見が生じないよう特に配慮が必要な個人情報。', tip:'病歴・信条・犯罪歴などが該当。' },
+  { id:'gw63', cat:'6.法律・倫理', term:'敵対的攻撃', desc:'入力に工夫を加えてモデルの誤認識や意図しない挙動を引き起こす攻撃。', tip:'画像ノイズやプロンプトインジェクション等。' },
+  { id:'gw64', cat:'6.法律・倫理', term:'アルゴリズムバイアス', desc:'学習データや設計の偏りから不公平・差別的な結果が生じる問題。', tip:'データ偏重や評価指標の歪みに注意。' },
+  { id:'gw65', cat:'6.法律・倫理', term:'Human-in-the-loop', desc:'重要な意思決定や最終確認に人間が関与する運用形態。', tip:'安全性・説明責任の確保に有効。' },
+  { id:'gw66', cat:'6.法律・倫理', term:'ディープフェイク', desc:'AIで作られた非常にリアルな偽の映像・音声・画像。', tip:'詐欺・誹謗中傷・偽情報リスク。' },
+  { id:'gw67', cat:'6.法律・倫理', term:'不正競争防止法', desc:'営業秘密の保護や不正競争行為の規制を行う法律。', tip:'秘密管理性・有用性・非公知性が要件。' },
+  { id:'gw68', cat:'6.法律・倫理', term:'パブリシティ権', desc:'氏名や肖像などが持つ経済的利益・顧客吸引力を保護する権利。', tip:'商用利用時の確認事項。' },
+  { id:'gw69', cat:'6.法律・倫理', term:'説明責任（Accountability）', desc:'AIの挙動や影響について説明し、必要な対応・責任を果たすこと。', tip:'ログや根拠の記録が支えになる。' },
+  { id:'gw70', cat:'6.法律・倫理', term:'人間中心のAI原則', desc:'人間の尊厳・多様性・包摂性を重視し、AIを人間が制御する理念。', tip:'技術偏重ではなく人間と社会の wellbeing を重視。' },
+  { id:'gw71', cat:'6.法律・倫理', term:'ライセンス・利用規約遵守', desc:'データやモデル・コード等の利用条件（商用可否や条件）を守ること。', tip:'OSSや商用APIの条件確認が必須。' },
+  { id:'gw72', cat:'6.法律・倫理', term:'レッドチーミング', desc:'脆弱性や不適切出力を洗い出すため、攻撃者視点で事前検証すること。', tip:'公開前のリスク低減に有効。' }
+];
+
+let state = loadState();
+let qList = [], qIdx = 0, qScore = 0, qAnswered = false;
+let timerInterval = null, elapsedSec = 0, isSpeedMode = false, totalElapsedSec = 0;
+let wordCat = 'all', wordMode = 'list', cardList = [], cardIdx = 0, cardFlipped = false;
+
+function defaultState() {
+  const cats = {};
+  CATS.forEach(c => cats[c] = [0, 0]);
+  return { total: 0, correct: 0, cats, wrongIds: [], doneWords: [], dark: false };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const base = defaultState();
+    if (!raw) return base;
+    const parsed = JSON.parse(raw);
+    return { ...base, ...parsed, cats: { ...base.cats, ...(parsed.cats || {}) } };
+  } catch { return defaultState(); }
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+function applyTheme() {
+  document.body.classList.toggle('dark', !!state.dark);
+  document.getElementById('themeBtn').textContent = state.dark ? '☀️' : '🌙';
+}
+document.getElementById('themeBtn').onclick = () => {
+  state.dark = !state.dark;
+  saveState();
+  applyTheme();
+};
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (tab === 'words') renderWords();
+  if (tab === 'stats') renderStats();
+  if (tab === 'quiz') updateHomeStats();
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function updateHomeStats() {
+  const acc = state.total ? Math.round((state.correct / state.total) * 100) : 0;
+  document.getElementById('home-acc').textContent = acc + '%';
+  document.getElementById('wrong-btn').textContent = `苦手克服 (${state.wrongIds.length})`;
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function formatSec(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function startTimer() {
+  stopTimer();
+  elapsedSec = 0;
+  document.getElementById('q-timer').textContent = '⏱ 00:00 / 目安41秒';
+  timerInterval = setInterval(() => {
+    elapsedSec++;
+    totalElapsedSec++;
+    const over = elapsedSec > 41 ? ' ⚠️' : '';
+    document.getElementById('q-timer').textContent = `⏱ ${formatSec(elapsedSec)} / 目安41秒${over}`;
+  }, 1000);
+}
+
+function startQuiz(cat, count, speedMode) {
+  let pool = [];
+  if (cat === 'all') pool = QUESTIONS;
+  else if (cat === 'wrong') pool = QUESTIONS.filter(q => state.wrongIds.includes(q.id));
+  else pool = QUESTIONS.filter(q => q.cat === cat);
+
+  if (!pool.length) {
+    alert('該当する問題がありません。');
+    return;
+  }
+  isSpeedMode = !!speedMode;
+  totalElapsedSec = 0;
+  qList = shuffle(pool).slice(0, count);
+  qIdx = 0; qScore = 0;
+  document.getElementById('quiz-menu').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-play').style.display = 'block';
+  document.getElementById('q-timer').style.display = isSpeedMode ? 'inline' : 'none';
+  renderQ();
+}
+
+function renderQ() {
+  qAnswered = false;
+  const q = qList[qIdx];
+  document.getElementById('q-cat').textContent = q.cat;
+  document.getElementById('q-counter').textContent = `${qIdx + 1} / ${qList.length}`;
+  document.getElementById('q-prog').style.width = `${(qIdx / qList.length) * 100}%`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-exp').style.display = 'none';
+  document.getElementById('q-next').style.display = 'none';
+  if (isSpeedMode) startTimer();
+
+  const wrap = document.getElementById('q-opts');
+  wrap.innerHTML = '';
+  q.opts.forEach((txt, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = txt;
+    b.onclick = () => answerQ(i, b);
+    wrap.appendChild(b);
+  });
+}
+
+function answerQ(idx, btn) {
+  if (qAnswered) return;
+  qAnswered = true;
+  stopTimer();
+  const q = qList[qIdx];
+  const btns = document.querySelectorAll('#q-opts .opt');
+  btns.forEach(b => b.disabled = true);
+
+  state.total++;
+  if (!state.cats[q.cat]) state.cats[q.cat] = [0, 0];
+  state.cats[q.cat][1]++;
+
+  if (idx === q.ans) {
+    btn.classList.add('correct');
+    qScore++;
+    state.correct++;
+    state.cats[q.cat][0]++;
+    state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+  } else {
+    btn.classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+    if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+  }
+  saveState();
+
+  const exp = document.getElementById('q-exp');
+  exp.innerHTML = `<strong>${idx === q.ans ? '⭕ 正解！' : '❌ 不正解'}</strong><br>${q.exp}`;
+  exp.style.display = 'block';
+  document.getElementById('q-next').style.display = 'inline-flex';
+  document.getElementById('q-next').textContent = qIdx + 1 < qList.length ? '次の問題へ ›' : '結果を見る ›';
+}
+
+function nextQ() {
+  qIdx++;
+  if (qIdx >= qList.length) {
+    stopTimer();
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-result').style.display = 'block';
+    document.getElementById('res-score').textContent = `${qScore} / ${qList.length}`;
+    if (isSpeedMode) {
+      const avg = (totalElapsedSec / qList.length).toFixed(1);
+      document.getElementById('res-pace').textContent = `合計時間：${formatSec(totalElapsedSec)}（1問平均 ${avg}秒 / 目安41秒）`;
+    } else {
+      document.getElementById('res-pace').textContent = '';
+    }
+    const rate = Math.round((qScore / qList.length) * 100);
+    document.getElementById('res-msg').textContent =
+      rate >= 80 ? '素晴らしい成績です！本番でもこの調子でいきましょう。' :
+      rate >= 60 ? 'あと一歩！苦手問題と頻出ワードを詰めていきましょう。' :
+      '基礎用語と過去出題テーマを丁寧に復習しましょう！';
+    updateHomeStats();
+  } else {
+    renderQ();
+  }
+}
+
+function endQuiz() {
+  stopTimer();
+  document.getElementById('quiz-play').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-menu').style.display = 'block';
+  updateHomeStats();
+}
+
+function setWordCat(cat, el) {
+  wordCat = cat;
+  document.querySelectorAll('#word-chips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  cardIdx = 0;
+  renderWords();
+}
+
+function setWordMode(mode) {
+  wordMode = mode;
+  document.getElementById('mode-list-btn').className = mode === 'list' ? 'btn btn-sm' : 'btn btn-sub btn-sm';
+  document.getElementById('mode-card-btn').className = mode === 'card' ? 'btn btn-sm' : 'btn btn-sub btn-sm';
+  document.getElementById('word-list-wrap').style.display = mode === 'list' ? 'block' : 'none';
+  document.getElementById('word-card-wrap').style.display = mode === 'card' ? 'block' : 'none';
+  renderWords();
+}
+
+function getFilteredWords() {
+  const q = document.getElementById('word-search').value.trim().toLowerCase();
+  return WORDS.filter(w => {
+    if (wordCat === 'todo' && state.doneWords.includes(w.id)) return false;
+    if (wordCat !== 'all' && wordCat !== 'todo' && w.cat !== wordCat) return false;
+    if (q && !(w.term.toLowerCase().includes(q) || w.desc.toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+
+function toggleWordDone(id) {
+  if (state.doneWords.includes(id)) state.doneWords = state.doneWords.filter(x => x !== id);
+  else state.doneWords.push(id);
+  saveState();
+  renderWords();
+}
+
+function renderWords() {
+  const list = getFilteredWords();
+  cardList = list;
+  const wrap = document.getElementById('word-list-wrap');
+  wrap.innerHTML = '';
+
+  if (!list.length) {
+    wrap.innerHTML = '<div class="card muted" style="text-align:center;">該当する単語はありません。</div>';
+  } else {
+    list.forEach(w => {
+      const done = state.doneWords.includes(w.id);
+      const div = document.createElement('div');
+      div.className = 'word-item';
+      div.innerHTML = `
+        <div class="word-head" onclick="this.parentElement.classList.toggle('open')">
+          <div>
+            <span class="badge" style="margin-bottom:2px;">${w.cat}</span>
+            <div class="word-term">${w.term}</div>
+          </div>
+          <button class="chk-btn ${done ? 'done' : ''}" onclick="event.stopPropagation();toggleWordDone('${w.id}')">${done ? '済' : '未'}</button>
+        </div>
+        <div class="word-desc">${w.desc}</div>
+        <div class="word-tip"><strong>覚え方・コツ：</strong>${w.tip}</div>
+      `;
+      wrap.appendChild(div);
+    });
+  }
+  renderCard();
+}
+
+function renderCard() {
+  if (!cardList.length) {
+    document.getElementById('fc-cat').textContent = '-';
+    document.getElementById('fc-front').textContent = '単語なし';
+    document.getElementById('fc-back').style.display = 'none';
+    document.getElementById('fc-pos').textContent = '0 / 0';
+    return;
+  }
+  if (cardIdx >= cardList.length) cardIdx = 0;
+  if (cardIdx < 0) cardIdx = cardList.length - 1;
+  const w = cardList[cardIdx];
+  cardFlipped = false;
+  document.getElementById('fc-cat').textContent = w.cat;
+  document.getElementById('fc-front').textContent = w.term;
+  document.getElementById('fc-front').style.display = 'block';
+  document.getElementById('fc-back').innerHTML = `<div>${w.desc}</div><div style="margin-top:8px;color:var(--primary);font-size:0.84rem;">💡 ${w.tip}</div>`;
+  document.getElementById('fc-back').style.display = 'none';
+  document.getElementById('fc-pos').textContent = `${cardIdx + 1} / ${cardList.length}`;
+  const done = state.doneWords.includes(w.id);
+  const btn = document.getElementById('fc-done-btn');
+  btn.textContent = done ? '習得済み（解除する）' : '習得済みにする';
+  btn.className = done ? 'btn btn-sub' : 'btn btn-ok';
+}
+
+function flipCard() {
+  if (!cardList.length) return;
+  cardFlipped = !cardFlipped;
+  document.getElementById('fc-front').style.display = cardFlipped ? 'none' : 'block';
+  document.getElementById('fc-back').style.display = cardFlipped ? 'block' : 'none';
+}
+
+function moveCard(d) {
+  if (!cardList.length) return;
+  cardIdx += d;
+  renderCard();
+}
+
+function toggleCardDone() {
+  if (!cardList.length) return;
+  toggleWordDone(cardList[cardIdx].id);
+}
+
+function renderStats() {
+  const acc = state.total ? Math.round((state.correct / state.total) * 100) : 0;
+  document.getElementById('st-total').textContent = state.total;
+  document.getElementById('st-acc').textContent = acc + '%';
+  document.getElementById('st-wrong').textContent = state.wrongIds.length;
+  document.getElementById('st-words').textContent = `${state.doneWords.length}/${WORDS.length}`;
+
+  const wrap = document.getElementById('st-cats');
+  wrap.innerHTML = '';
+  CATS.forEach(cat => {
+    const [ok, tot] = state.cats[cat] || [0, 0];
+    const p = tot ? Math.round((ok / tot) * 100) : 0;
+    const div = document.createElement('div');
+    div.style.marginBottom = '10px';
+    div.innerHTML = `
+      <div class="row-between" style="font-size:0.84rem;font-weight:700;">
+        <span>${cat}</span><span>${p}% (${ok}/${tot})</span>
+      </div>
+      <div class="progress-bar" style="margin:4px 0 0;"><div class="progress-fill" style="width:${p}%"></div></div>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+function resetData() {
+  if (!confirm('学習履歴と習得単語をすべてリセットしますか？')) return;
+  const dark = state.dark;
+  state = defaultState();
+  state.dark = dark;
+  saveState();
+  updateHomeStats();
+  renderStats();
+  renderWords();
+}
+
+applyTheme();
+updateHomeStats();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
