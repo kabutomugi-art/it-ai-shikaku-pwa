@@ -457,4 +457,363 @@ const WORDS = [
   { id:'gw6', cat:'1章:AIの基礎', term:'過学習', desc:'学習データに適合しすぎて未知データへの汎化性能が落ちる現象。', tip:'正則化・ドロップアウト・データ拡充で対策。' },
   { id:'gw7', cat:'1章:AIの基礎', term:'Transformer', desc:'Self-Attention機構を核とする深層学習モデル構造。', tip:'現在のLLMの基盤アーキテクチャ。' },
   { id:'gw8', cat:'1章:AIの基礎', term:'トークン', desc:'言語モデルが処理するテキストの単位。', tip:'日本語は英語より1文字あたりのトークン数が多くなりやすい。' },
-  { id:'gw9', cat:'1章:AIの基礎', term:'Embeddings（埋め込み）', desc:'テキスト等を意味的特徴を保った数値ベクトルに変換すること。', tip:'意味検索やRAGで不可欠
+  { id:'gw9', cat:'1章:AIの基礎', term:'Embeddings（埋め込み）', desc:'テキスト等を意味的特徴を保った数値ベクトルに変換すること。', tip:'意味検索やRAGで不可欠。' },
+  { id:'gw10', cat:'1章:AIの基礎', term:'XAI', desc:'AIの予測や判断の根拠を人間が説明・理解できるようにする技術。', tip:'Explainable AI。高リスク領域で重要。' },
+  { id:'gw11', cat:'1章:AIの基礎', term:'AGI', desc:'特定業務だけでなく幅広い知的課題をこなせる汎用人工知能。', tip:'Artificial General Intelligence。' },
+  { id:'gw12', cat:'1章:AIの基礎', term:'ニューラルネットワーク', desc:'脳の神経回路網を模倣した数理モデル。', tip:'入力層・隠れ層（中間層）・出力層で構成。' },
+
+  // 2章 (12)
+  { id:'gw13', cat:'2章:生成AI', term:'LLM', desc:'大規模言語モデル。膨大なテキストで学習した言語AI。', tip:'文章生成・要約・翻訳・コード生成などに対応。' },
+  { id:'gw14', cat:'2章:生成AI', term:'RAG', desc:'外部データベースや文書を検索して生成に組み込む手法。', tip:'ハルシネーション抑制と最新・社内情報活用に有効。' },
+  { id:'gw15', cat:'2章:生成AI', term:'ハルシネーション', desc:'事実と異なる情報や存在しない根拠を真実らしく出力する現象。', tip:'出典確認やRAGで低減。' },
+  { id:'gw16', cat:'2章:生成AI', term:'ファインチューニング', desc:'学習済みモデルを特定用途向けデータで追加学習すること。', tip:'専門用語や特定フォーマットへの適応に利用。' },
+  { id:'gw17', cat:'2章:生成AI', term:'マルチモーダル', desc:'テキスト・画像・音声・動画など複数種類の情報を統合処理すること。', tip:'画像＋文章の同時入出力など。' },
+  { id:'gw18', cat:'2章:生成AI', term:'Temperature', desc:'出力のランダム性・多様性を制御するパラメータ。', tip:'低いと安定・集約、高いと多様・創造的。' },
+  { id:'gw19', cat:'2章:生成AI', term:'AIエージェント', desc:'目標達成に向け自律的に計画・ツール実行を行うAIシステム。', tip:'検索・API呼び出し・タスク分解を組み合わせる。' },
+  { id:'gw20', cat:'2章:生成AI', term:'RLHF', desc:'人間のフィードバックを用いた強化学習による調整手法。', tip:'回答の有用性や安全性を高める。' },
+  { id:'gw21', cat:'2章:生成AI', term:'拡散モデル', desc:'ノイズ除去の逆過程を学習して高品質な画像を生成するモデル。', tip:'画像生成AIの主要技術。' },
+  { id:'gw22', cat:'2章:生成AI', term:'知識蒸留', desc:'大規模モデルの知識を小型モデルへ移し軽量化・高速化する手法。', tip:'推論コスト削減や軽量環境向け。' },
+  { id:'gw23', cat:'2章:生成AI', term:'ゼロショット推論', desc:'追加の事例を与えずに指示のみでタスクを実行させること。', tip:'例を与えるのはFew-shot。' },
+  { id:'gw24', cat:'2章:生成AI', term:'コンテキストウィンドウ', desc:'モデルが一度に処理・保持できるトークン数の上限。', tip:'長い文書や会話履歴を扱う際の重要な制約。' },
+
+  // 3章 (12)
+  { id:'gw25', cat:'3章:動向・事例', term:'PoC', desc:'新規アイデアや技術の実現可能性・効果を検証する概念実証。', tip:'目的と評価基準を明確にして実施。' },
+  { id:'gw26', cat:'3章:動向・事例', term:'オプトアウト / 学習除外', desc:'入力データがAIモデルの学習に利用されないよう設定・契約すること。', tip:'機密情報や個人情報を扱う際の重要確認点。' },
+  { id:'gw27', cat:'3章:動向・事例', term:'社内ナレッジ検索', desc:'社内規定やマニュアルをAIで検索・要約して業務効率化する活用。', tip:'権限管理と最新版の維持が重要。' },
+  { id:'gw28', cat:'3章:動向・事例', term:'コーディング支援', desc:'コード生成、リファクタリング、テスト作成などをAIで支援する活用。', tip:'脆弱性や著作権・ライセンスの確認が必要。' },
+  { id:'gw29', cat:'3章:動向・事例', term:'議事録・要約支援', desc:'会議メモや文字起こしから要点・決定事項・タスクを抽出する活用。', tip:'数値や固有名詞は人間が最終確認。' },
+  { id:'gw30', cat:'3章:動向・事例', term:'CS（カスタマーサポート）支援', desc:'問い合わせ回答案の作成やFAQ検索支援による対応効率化。', tip:'有人対応と組み合わせて品質担保。' },
+  { id:'gw31', cat:'3章:動向・事例', term:'AIガイドライン', desc:'社内でのAI利用ルール・禁止事項・確認手順を定めた規程。', tip:'安全な全社展開の基盤。' },
+  { id:'gw32', cat:'3章:動向・事例', term:'評価データセット', desc:'AIの回答精度や安全性を客観的に測定するためのテスト問題集。', tip:'継続的な改善・回帰確認に活用。' },
+  { id:'gw33', cat:'3章:動向・事例', term:'ローカライズ / 翻訳', desc:'多言語翻訳や文化的表現の調整をAIで補助する活用。', tip:'専門用語集の活用で精度向上。' },
+  { id:'gw34', cat:'3章:動向・事例', term:'リサーチ支援', desc:'情報整理、比較表作成、論点抽出などを高速化する活用。', tip:'一次情報の裏取りが不可欠。' },
+  { id:'gw35', cat:'3章:動向・事例', term:'アクセス制御（ACL）', desc:'ユーザーや権限に応じて閲覧・検索できるデータを制限する仕組み。', tip:'社内RAGで機密漏洩を防ぐために重要。' },
+  { id:'gw36', cat:'3章:動向・事例', term:'業務定着（イネーブルメント）', desc:'ツール導入だけでなく、教育や運用定着まで進める取組。', tip:'導入して終わりにしないことが重要。' },
+
+  // 4章 (12)
+  { id:'gw37', cat:'4章:法規制・倫理', term:'創作的寄与', desc:'著作物性が認められるか判断する際の、人間の創作的関与の度合い。', tip:'単なる指示だけでなく表現への工夫が問われる。' },
+  { id:'gw38', cat:'4章:法規制・倫理', term:'類似性と依拠性', desc:'著作権侵害の判断で重視される、既存著作物との似具合と依拠の事実。', tip:'偶然の一致か、依拠して作られたかがポイント。' },
+  { id:'gw39', cat:'4章:法規制・倫理', term:'個人情報保護法', desc:'個人情報の適正な取得・利用・管理・第三者提供を定める法律。', tip:'要配慮個人情報や機微情報の取扱いに注意。' },
+  { id:'gw40', cat:'4章:法規制・倫理', term:'プロンプトインジェクション', desc:'悪意ある指示を紛れ込ませてAIの制限を迂回させる攻撃。', tip:'外部テキストを取り込むRAG等でも要注意。' },
+  { id:'gw41', cat:'4章:法規制・倫理', term:'ディープフェイク', desc:'AI技術で作られた極めて精巧な偽の映像・音声・画像。', tip:'詐欺・なりすまし・名誉毀損などのリスク。' },
+  { id:'gw42', cat:'4章:法規制・倫理', term:'アルゴリズムバイアス', desc:'データや設計の偏りによって不公平・差別的な出力が生じること。', tip:'学習データの偏りや評価指標を見直す。' },
+  { id:'gw43', cat:'4章:法規制・倫理', term:'Human-in-the-loop', desc:'重要な判断や最終承認に人間が関与する運用モデル。', tip:'最終責任と安全性の担保につながる。' },
+  { id:'gw44', cat:'4章:法規制・倫理', term:'電子透かし / 出所証明', desc:'AI生成物やコンテンツの出所・改変履歴を示す技術や表示。', tip:'透明性確保や偽情報対策に寄与。' },
+  { id:'gw45', cat:'4章:法規制・倫理', term:'機密保持（NDA・営業秘密）', desc:'社外秘情報や顧客情報を漏洩しない義務と管理体制。', tip:'外部AIサービスへの入力可否を厳格管理。' },
+  { id:'gw46', cat:'4章:法規制・倫理', term:'商標権・パブリシティ権', desc:'ブランド標章や著名人の肖像・顧客吸引力を保護する権利。', tip:'商用利用時のチェック対象。' },
+  { id:'gw47', cat:'4章:法規制・倫理', term:'AIガバナンス', desc:'AIを安全・適正・倫理的に活用するための組織的仕組みと統制。', tip:'リスク評価・規程整備・監視のサイクル。' },
+  { id:'gw48', cat:'4章:法規制・倫理', term:'レッドチーミング', desc:'攻撃者視点でAIの脆弱性や不適切出力を意図的に検証するテスト。', tip:'リリース前の安全性確認に有効。' },
+
+  // 5章 (12)
+  { id:'gw49', cat:'5章:プロンプト', term:'ロール設定', desc:'AIに専門家や特定の立場・役割を指定して回答の視点を整える手法。', tip:'「〜の担当者として」のように明示。' },
+  { id:'gw50', cat:'5章:プロンプト', term:'Few-shotプロンプティング', desc:'入出力の例を複数示して望ましいパターンや形式を伝える手法。', tip:'フォーマットやトーンの統一に効果的。' },
+  { id:'gw51', cat:'5章:プロンプト', term:'Zero-shotプロンプティング', desc:'具体例を与えずに指示文のみで回答を求める手法。', tip:'シンプルなタスクに向く。' },
+  { id:'gw52', cat:'5章:プロンプト', term:'Chain-of-Thought', desc:'段階的・論理的な思考ステップを踏ませて推論精度を高める手法。', tip:'計算・分析・複数条件の整理に有効。' },
+  { id:'gw53', cat:'5章:プロンプト', term:'区切り記号（デリミタ）', desc:'指示文と対象テキストを明確に分けるための記号やタグ。', tip:'### や """ やタグで境界を明示。' },
+  { id:'gw54', cat:'5章:プロンプト', term:'出力フォーマット指定', desc:'表、箇条書き、JSON、Markdown見出しなど出力形式を指定すること。', tip:'後工程での再利用しやすさが向上。' },
+  { id:'gw55', cat:'5章:プロンプト', term:'制約条件の明示', desc:'文字数、対象読者、トーン、使用範囲などの条件を具体的に書くこと。', tip:'曖昧さを減らし意図通りの出力に近づける。' },
+  { id:'gw56', cat:'5章:プロンプト', term:'肯定的指示の併用', desc:'「〜しない」だけでなく「〜する」と望ましい行動を明示する工夫。', tip:'モデルが従うべき基準が明確になる。' },
+  { id:'gw57', cat:'5章:プロンプト', term:'不確実性の表明指示', desc:'根拠が乏しい場合や不明な点は推測せず「分からない」と答える指示。', tip:'誤情報の捏造を抑える実務的工夫。' },
+  { id:'gw58', cat:'5章:プロンプト', term:'反復的改善', desc:'出力結果を確認しながらプロンプトを修正・追記して精度を高める進め方。', tip:'対話しながら条件を磨く。' },
+  { id:'gw59', cat:'5章:プロンプト', term:'プロンプトテンプレート', desc:'定型業務向けに再利用できるよう構造化した指示の雛形。', tip:'チーム全体での品質平準化に役立つ。' },
+  { id:'gw60', cat:'5章:プロンプト', term:'コンテキスト提供', desc:'判断に必要な背景情報や前提条件をプロンプトに含めること。', tip:'前提が共有されるほど的確な回答になる。' }
+];
+
+let state = loadState();
+let qList = [], qIdx = 0, qScore = 0, qAnswered = false;
+let wordCat = 'all', wordMode = 'list', cardList = [], cardIdx = 0, cardFlipped = false;
+
+function defaultState() {
+  const cats = {};
+  CATS.forEach(c => cats[c] = [0, 0]);
+  return { total: 0, correct: 0, cats, wrongIds: [], doneWords: [], dark: false };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const base = defaultState();
+    if (!raw) return base;
+    const parsed = JSON.parse(raw);
+    return { ...base, ...parsed, cats: { ...base.cats, ...(parsed.cats || {}) } };
+  } catch { return defaultState(); }
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+function applyTheme() {
+  document.body.classList.toggle('dark', !!state.dark);
+  document.getElementById('themeBtn').textContent = state.dark ? '☀️' : '🌙';
+}
+document.getElementById('themeBtn').onclick = () => {
+  state.dark = !state.dark;
+  saveState();
+  applyTheme();
+};
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (tab === 'words') renderWords();
+  if (tab === 'stats') renderStats();
+  if (tab === 'quiz') updateHomeStats();
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function updateHomeStats() {
+  const acc = state.total ? Math.round((state.correct / state.total) * 100) : 0;
+  document.getElementById('home-acc').textContent = acc + '%';
+  document.getElementById('wrong-btn').textContent = `苦手克服 (${state.wrongIds.length})`;
+}
+
+function startQuiz(cat, count) {
+  let pool = [];
+  if (cat === 'all') pool = QUESTIONS;
+  else if (cat === 'wrong') pool = QUESTIONS.filter(q => state.wrongIds.includes(q.id));
+  else pool = QUESTIONS.filter(q => q.cat === cat);
+
+  if (!pool.length) {
+    alert('該当する問題がありません。');
+    return;
+  }
+  qList = shuffle(pool).slice(0, count);
+  qIdx = 0; qScore = 0;
+  document.getElementById('quiz-menu').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-play').style.display = 'block';
+  renderQ();
+}
+
+function renderQ() {
+  qAnswered = false;
+  const q = qList[qIdx];
+  document.getElementById('q-cat').textContent = q.cat;
+  document.getElementById('q-counter').textContent = `${qIdx + 1} / ${qList.length}`;
+  document.getElementById('q-prog').style.width = `${(qIdx / qList.length) * 100}%`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-exp').style.display = 'none';
+  document.getElementById('q-next').style.display = 'none';
+
+  const wrap = document.getElementById('q-opts');
+  wrap.innerHTML = '';
+  q.opts.forEach((txt, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = txt;
+    b.onclick = () => answerQ(i, b);
+    wrap.appendChild(b);
+  });
+}
+
+function answerQ(idx, btn) {
+  if (qAnswered) return;
+  qAnswered = true;
+  const q = qList[qIdx];
+  const btns = document.querySelectorAll('#q-opts .opt');
+  btns.forEach(b => b.disabled = true);
+
+  state.total++;
+  if (!state.cats[q.cat]) state.cats[q.cat] = [0, 0];
+  state.cats[q.cat][1]++;
+
+  if (idx === q.ans) {
+    btn.classList.add('correct');
+    qScore++;
+    state.correct++;
+    state.cats[q.cat][0]++;
+    state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+  } else {
+    btn.classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+    if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+  }
+  saveState();
+
+  const exp = document.getElementById('q-exp');
+  exp.innerHTML = `<strong>${idx === q.ans ? '⭕ 正解！' : '❌ 不正解'}</strong><br>${q.exp}`;
+  exp.style.display = 'block';
+  document.getElementById('q-next').style.display = 'inline-flex';
+  document.getElementById('q-next').textContent = qIdx + 1 < qList.length ? '次の問題へ ›' : '結果を見る ›';
+}
+
+function nextQ() {
+  qIdx++;
+  if (qIdx >= qList.length) {
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-result').style.display = 'block';
+    document.getElementById('res-score').textContent = `${qScore} / ${qList.length}`;
+    const rate = Math.round((qScore / qList.length) * 100);
+    document.getElementById('res-msg').textContent =
+      rate >= 80 ? '素晴らしい正答率です！' :
+      rate >= 60 ? '順調です！苦手問題も復習しましょう。' :
+      '頻出ワード集と合わせて基礎を固めましょう！';
+    updateHomeStats();
+  } else {
+    renderQ();
+  }
+}
+
+function endQuiz() {
+  document.getElementById('quiz-play').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-menu').style.display = 'block';
+  updateHomeStats();
+}
+
+function setWordCat(cat, el) {
+  wordCat = cat;
+  document.querySelectorAll('#word-chips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  cardIdx = 0;
+  renderWords();
+}
+
+function setWordMode(mode) {
+  wordMode = mode;
+  document.getElementById('mode-list-btn').className = mode === 'list' ? 'btn btn-sm' : 'btn btn-sub btn-sm';
+  document.getElementById('mode-card-btn').className = mode === 'card' ? 'btn btn-sm' : 'btn btn-sub btn-sm';
+  document.getElementById('word-list-wrap').style.display = mode === 'list' ? 'block' : 'none';
+  document.getElementById('word-card-wrap').style.display = mode === 'card' ? 'block' : 'none';
+  renderWords();
+}
+
+function getFilteredWords() {
+  const q = document.getElementById('word-search').value.trim().toLowerCase();
+  return WORDS.filter(w => {
+    if (wordCat === 'todo' && state.doneWords.includes(w.id)) return false;
+    if (wordCat !== 'all' && wordCat !== 'todo' && w.cat !== wordCat) return false;
+    if (q && !(w.term.toLowerCase().includes(q) || w.desc.toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+
+function toggleWordDone(id) {
+  if (state.doneWords.includes(id)) state.doneWords = state.doneWords.filter(x => x !== id);
+  else state.doneWords.push(id);
+  saveState();
+  renderWords();
+}
+
+function renderWords() {
+  const list = getFilteredWords();
+  cardList = list;
+  const wrap = document.getElementById('word-list-wrap');
+  wrap.innerHTML = '';
+
+  if (!list.length) {
+    wrap.innerHTML = '<div class="card muted" style="text-align:center;">該当する単語はありません。</div>';
+  } else {
+    list.forEach(w => {
+      const done = state.doneWords.includes(w.id);
+      const div = document.createElement('div');
+      div.className = 'word-item';
+      div.innerHTML = `
+        <div class="word-head" onclick="this.parentElement.classList.toggle('open')">
+          <div>
+            <span class="badge" style="margin-bottom:2px;">${w.cat}</span>
+            <div class="word-term">${w.term}</div>
+          </div>
+          <button class="chk-btn ${done ? 'done' : ''}" onclick="event.stopPropagation();toggleWordDone('${w.id}')">${done ? '済' : '未'}</button>
+        </div>
+        <div class="word-desc">${w.desc}</div>
+        <div class="word-tip"><strong>覚え方・コツ：</strong>${w.tip}</div>
+      `;
+      wrap.appendChild(div);
+    });
+  }
+  renderCard();
+}
+
+function renderCard() {
+  if (!cardList.length) {
+    document.getElementById('fc-cat').textContent = '-';
+    document.getElementById('fc-front').textContent = '単語なし';
+    document.getElementById('fc-back').style.display = 'none';
+    document.getElementById('fc-pos').textContent = '0 / 0';
+    return;
+  }
+  if (cardIdx >= cardList.length) cardIdx = 0;
+  if (cardIdx < 0) cardIdx = cardList.length - 1;
+  const w = cardList[cardIdx];
+  cardFlipped = false;
+  document.getElementById('fc-cat').textContent = w.cat;
+  document.getElementById('fc-front').textContent = w.term;
+  document.getElementById('fc-front').style.display = 'block';
+  document.getElementById('fc-back').innerHTML = `<div>${w.desc}</div><div style="margin-top:8px;color:var(--primary);font-size:0.84rem;">💡 ${w.tip}</div>`;
+  document.getElementById('fc-back').style.display = 'none';
+  document.getElementById('fc-pos').textContent = `${cardIdx + 1} / ${cardList.length}`;
+  const done = state.doneWords.includes(w.id);
+  const btn = document.getElementById('fc-done-btn');
+  btn.textContent = done ? '習得済み（解除する）' : '習得済みにする';
+  btn.className = done ? 'btn btn-sub' : 'btn btn-ok';
+}
+
+function flipCard() {
+  if (!cardList.length) return;
+  cardFlipped = !cardFlipped;
+  document.getElementById('fc-front').style.display = cardFlipped ? 'none' : 'block';
+  document.getElementById('fc-back').style.display = cardFlipped ? 'block' : 'none';
+}
+
+function moveCard(d) {
+  if (!cardList.length) return;
+  cardIdx += d;
+  renderCard();
+}
+
+function toggleCardDone() {
+  if (!cardList.length) return;
+  toggleWordDone(cardList[cardIdx].id);
+}
+
+function renderStats() {
+  const acc = state.total ? Math.round((state.correct / state.total) * 100) : 0;
+  document.getElementById('st-total').textContent = state.total;
+  document.getElementById('st-acc').textContent = acc + '%';
+  document.getElementById('st-wrong').textContent = state.wrongIds.length;
+  document.getElementById('st-words').textContent = `${state.doneWords.length}/${WORDS.length}`;
+
+  const wrap = document.getElementById('st-cats');
+  wrap.innerHTML = '';
+  CATS.forEach(cat => {
+    const [ok, tot] = state.cats[cat] || [0, 0];
+    const p = tot ? Math.round((ok / tot) * 100) : 0;
+    const div = document.createElement('div');
+    div.style.marginBottom = '10px';
+    div.innerHTML = `
+      <div class="row-between" style="font-size:0.84rem;font-weight:700;">
+        <span>${cat}</span><span>${p}% (${ok}/${tot})</span>
+      </div>
+      <div class="progress-bar" style="margin:4px 0 0;"><div class="progress-fill" style="width:${p}%"></div></div>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+function resetData() {
+  if (!confirm('学習履歴と習得単語をすべてリセットしますか？')) return;
+  const dark = state.dark;
+  state = defaultState();
+  state.dark = dark;
+  saveState();
+  updateHomeStats();
+  renderStats();
+  renderWords();
+}
+
+applyTheme();
+updateHomeStats();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
